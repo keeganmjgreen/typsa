@@ -16,8 +16,10 @@
         "Docstrings",
         "elec",
         "electrolyser",
+        "Eswatini",
         "HVDC",
         "infeasibilities",
+        "ipynb",
         "javascripts",
         "katex",
         "Keegan",
@@ -58,6 +60,7 @@
         ".ruff_cache/": true
     },
     "files.trimTrailingWhitespace": true,
+    "jupyter.notebookFileRoot": "${workspaceFolder}/src/",
     "python.analysis.autoImportCompletions": true,
     "python.analysis.diagnosticMode": "workspace",
     "python.analysis.typeCheckingMode": "strict",
