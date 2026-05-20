@@ -6,6 +6,18 @@
             "type": "shell",
             "command": "uv run zensical serve",
             "problemMatcher": []
+        },
+        {
+            "label": "Convert examples: Python files to notebooks",
+            "type": "shell",
+            "command": "uv run docs/examples/py_to_notebooks.py",
+            "problemMatcher": []
+        },
+        {
+            "label": "Convert examples: notebooks to Markdown",
+            "type": "shell",
+            "command": "uv run docs/examples/notebooks_to_md.py",
+            "problemMatcher": []
         }
     ]
 }
