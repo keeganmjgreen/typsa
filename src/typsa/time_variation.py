@@ -58,14 +58,14 @@ class Series[T: TimestampSnapshots | IntegerSnapshots](abc.ABC):
 
     def __init__(self, input: Mapping[Any, float] | pd.Series) -> None:
         self.input = input
-        if isinstance(self.input, pd.Series):
-            if (
-                self.input.dtype != np.dtype("float32")
-                and self.input.dtype != np.dtype("float64")
-                and self.input.dtype != np.dtype("int32")
-                and self.input.dtype != np.dtype("int64")
-            ):
-                raise TypeError("Series data type must be float")
+        if (
+            isinstance(self.input, pd.Series)
+            and self.input.dtype != np.dtype("float32")
+            and self.input.dtype != np.dtype("float64")
+            and self.input.dtype != np.dtype("int32")
+            and self.input.dtype != np.dtype("int64")
+        ):
+            raise TypeError("Series data type must be float")
 
     @property
     @abc.abstractmethod
@@ -108,9 +108,10 @@ class TimestampedSeries(Series[TimestampSnapshots]):
 
     def __init__(self, input: Mapping[dt.datetime, float] | pd.Series) -> None:
         super().__init__(input)
-        if isinstance(self.input, pd.Series):
-            if not isinstance(self.input.index, pd.DatetimeIndex):
-                raise TypeError("Series index must be a DatetimeIndex")
+        if isinstance(self.input, pd.Series) and not isinstance(
+            self.input.index, pd.DatetimeIndex
+        ):
+            raise TypeError("Series index must be a DatetimeIndex")
 
     @property
     def snapshots(self) -> TimestampSnapshots:
@@ -127,9 +128,10 @@ class RangedSeries(Series[IntegerSnapshots]):
 
     def __init__(self, input: Mapping[int, float] | pd.Series) -> None:
         super().__init__(input)
-        if isinstance(self.input, pd.Series):
-            if not isinstance(self.input.index, pd.RangeIndex):
-                raise TypeError("Series index must be a RangeIndex")
+        if isinstance(self.input, pd.Series) and not isinstance(
+            self.input.index, pd.RangeIndex
+        ):
+            raise TypeError("Series index must be a RangeIndex")
 
     @property
     def snapshots(self) -> IntegerSnapshots:

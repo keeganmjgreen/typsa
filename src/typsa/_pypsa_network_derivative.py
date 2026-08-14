@@ -18,13 +18,17 @@ from typsa.components.generator import (
     Generator,
 )
 from typsa.components.global_constraint import GlobalConstraint
-from typsa.components.line import ExtendableLine, Line
+from typsa.components.line import CustomLineParameters, ExtendableLine, Line
 from typsa.components.link import CommittableLink, ExtendableLink, Link
 from typsa.components.load import Load
 from typsa.components.shunt_impedance import ShuntImpedance
 from typsa.components.storage_unit import ExtendableStorageUnit, StorageUnit
 from typsa.components.store import ExtendableStore, Store
-from typsa.components.transformer import ExtendableTransformer, Transformer
+from typsa.components.transformer import (
+    CustomTransformerParameters,
+    ExtendableTransformer,
+    Transformer,
+)
 from typsa.time_variation import (
     IntegerSnapshots,
     RangedSeries,
@@ -218,7 +222,7 @@ class ComponentsPortal[T: Static | TimestampSnapshots | IntegerSnapshots](
         else:
             assert issubclass(self._snapshots_class, IntegerSnapshots)
             series_class = RangedSeries
-        for component_name in component_dicts.keys():
+        for component_name in component_dicts:
             component_dicts[component_name] = {
                 k: (
                     None
@@ -241,7 +245,10 @@ class ComponentsPortal[T: Static | TimestampSnapshots | IntegerSnapshots](
                 parameters_dict = {
                     k: component_dicts[component_name].pop(k)
                     for k in list(component_dicts[component_name].keys())
-                    if k not in base_class.model_fields
+                    if issubclass(base_class, Line)
+                    and k in CustomLineParameters.model_fields
+                    or issubclass(base_class, Transformer)
+                    and k in CustomTransformerParameters.model_fields
                 }
                 component_dicts[component_name]["parameters"] = parameters_dict
             component_dicts[component_name]["name"] = component_name
