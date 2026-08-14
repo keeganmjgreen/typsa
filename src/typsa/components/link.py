@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from math import inf
 from typing import ClassVar, Literal
 
 import pandas
@@ -47,7 +48,7 @@ class BaseLink[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
     build_year: int | None = None
     """Build year."""
 
-    lifetime: float | None = Field(default=None, gt=0.0)
+    lifetime: float = Field(default=inf, gt=0.0)
     """Lifetime."""
 
     p_nom_extendable: bool
@@ -108,7 +109,7 @@ class ExtendableLink[T: Static | TimestampSnapshots | IntegerSnapshots = Static]
     p_nom_min: float = Field(default=0.0, ge=0.0)
     """Minimum value of `p_nom_opt`."""
 
-    p_nom_max: float | None = Field(default=None, gt=0.0)
+    p_nom_max: float = Field(default=inf, gt=0.0)
     """Maximum value of `p_nom_opt`."""
 
     p_nom_set: float | None = Field(default=None, ge=0.0)

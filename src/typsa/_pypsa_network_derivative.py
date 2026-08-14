@@ -220,9 +220,13 @@ class ComponentsPortal[T: Static | TimestampSnapshots | IntegerSnapshots](
             series_class = RangedSeries
         for component_name in component_dicts.keys():
             component_dicts[component_name] = {
-                k: (None if isinstance(v, str) and len(v) == 0 else v)
+                k: (
+                    None
+                    if (isinstance(v, str) and len(v) == 0)
+                    or (isinstance(v, float) and math.isnan(v))
+                    else v
+                )
                 for k, v in component_dicts[component_name].items()
-                if not isinstance(v, float) or math.isfinite(v)
             }
             if (
                 issubclass(base_class, Bus)

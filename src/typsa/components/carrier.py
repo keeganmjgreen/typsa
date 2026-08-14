@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from math import inf
 from typing import ClassVar
 
 from pydantic import Field
@@ -28,7 +29,7 @@ class Carrier(BaseComponent[Static]):
     nice_name: str | None = Field(default=None, min_length=1)
     """Descriptive name for statistics and visualisations (e.g. "Natural Gas" for carrier `gas`)."""
 
-    max_growth: float | None = Field(default=None, ge=0.0)
+    max_growth: float = Field(default=inf, ge=0.0)
     """Maximum new installed capacity per investment period."""
 
     max_relative_growth: float = Field(default=0.0, ge=0.0)

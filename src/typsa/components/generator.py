@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from math import inf
 from typing import ClassVar, Literal
 
 import pandas
@@ -24,7 +25,7 @@ class BaseGenerator[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
 
     class_name: ClassVar = "Generator"
 
-    control: ControlType = "PQ"
+    control: ControlType | None = "PQ"
     """P,Q,V control strategy for power flow, must be "PQ", "PV" or "Slack". Only relevant for "AC" and "DC" buses."""
 
     p_nom_extendable: bool
@@ -39,10 +40,10 @@ class BaseGenerator[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
     p_set: float | Series[T] | None = None
     """Active power set point (for optimisation and power flow)."""
 
-    e_sum_min: float | None = None
+    e_sum_min: float = -inf
     """The minimum total energy produced during a single optimization horizon."""
 
-    e_sum_max: float | None = None
+    e_sum_max: float = inf
     """The maximum total energy produced during a single optimization horizon."""
 
     q_set: float | Series[T] = 0.0
@@ -66,7 +67,7 @@ class BaseGenerator[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
     build_year: int | None = None
     """Build year of the generator."""
 
-    lifetime: float | None = Field(default=None, gt=0.0)
+    lifetime: float = Field(default=inf, gt=0.0)
     """Lifetime of the generator."""
 
     efficiency: float | Series[T] = Field(default=1.0, gt=0.0, le=1.0)
@@ -107,7 +108,7 @@ class ExtendableGenerator[T: Static | TimestampSnapshots | IntegerSnapshots = St
     p_nom_min: float = Field(default=0.0, ge=0.0)
     """Minimum value of `p_nom_opt`."""
 
-    p_nom_max: float | None = Field(default=None, gt=0.0)
+    p_nom_max: float = Field(default=inf, gt=0.0)
     """Maximum value of `p_nom_opt` (e.g. limited by technical potential)."""
 
     p_nom_set: float | None = Field(default=None, ge=0.0)

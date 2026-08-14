@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from math import inf
 from typing import ClassVar, Literal
 
 import pandas
@@ -77,7 +78,7 @@ class BaseLine[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
     build_year: int | None = None
     """Build year of line."""
 
-    lifetime: float | None = Field(default=None, gt=0.0)
+    lifetime: float = Field(default=inf, gt=0.0)
     """Lifetime of line."""
 
     carrier: str | None = Field(default=None, min_length=1)
@@ -105,7 +106,7 @@ class ExtendableLine[T: Static | TimestampSnapshots | IntegerSnapshots = Static]
     s_nom_min: float = Field(default=0.0, ge=0.0)
     """Minimum value of `s_nom_opt`."""
 
-    s_nom_max: float | None = Field(default=None, gt=0.0)
+    s_nom_max: float = Field(default=inf, gt=0.0)
     """Maximum value of `s_nom_opt`."""
 
     s_nom_set: float | None = Field(default=None, ge=0.0)
