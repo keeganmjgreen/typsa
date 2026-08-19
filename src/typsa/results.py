@@ -10,7 +10,7 @@ from linopy.constants import SolverStatus, TerminationCondition
 
 from typsa._pypsa_network_derivative import ComponentsPortal
 from typsa.components._base_component import BusTiedComponentKeyed, ComponentKeyed
-from typsa.time_variation import IntegerSnapshots, Static, TimestampSnapshots
+from typsa.time_variation import SnapshotsType
 
 from .components._base_component import (
     BaseComponent,
@@ -99,7 +99,7 @@ class Capacities:
 
 
 @dataclasses.dataclass
-class OptimizationStaticResults[T: Static | TimestampSnapshots | IntegerSnapshots]:
+class OptimizationStaticResults[T: SnapshotsType]:
     _components_portal: ComponentsPortal[T]
 
     @property
@@ -232,7 +232,7 @@ class OptimizationStaticResults[T: Static | TimestampSnapshots | IntegerSnapshot
 
 
 @dataclasses.dataclass
-class _BaseDynamicResults[T: Static | TimestampSnapshots | IntegerSnapshots]:
+class _BaseDynamicResults[T: SnapshotsType]:
     _components_portal: ComponentsPortal[T]
 
     def _get_dynamic_results[T2: BaseDynamicResults](
@@ -275,9 +275,7 @@ class _BaseDynamicResults[T: Static | TimestampSnapshots | IntegerSnapshots]:
         return dynamic_results_class.model_validate(fields)
 
 
-class OptimizationDynamicResults[T: Static | TimestampSnapshots | IntegerSnapshots](
-    _BaseDynamicResults[T]
-):
+class OptimizationDynamicResults[T: SnapshotsType](_BaseDynamicResults[T]):
     @property
     def of_all_buses(self) -> BusOptimizationDynamicResults:
         """Access dynamic optimization results for all `Bus` instances."""
@@ -400,9 +398,7 @@ class OptimizationInfo(pydantic.BaseModel):
             return self.objective_value + self.objective_constant
 
 
-class LinearPowerFlowDynamicResults[T: Static | TimestampSnapshots | IntegerSnapshots](
-    _BaseDynamicResults[T]
-):
+class LinearPowerFlowDynamicResults[T: SnapshotsType](_BaseDynamicResults[T]):
     @property
     def of_all_buses(self) -> BusPfDynamicResults:
         """Access dynamic LPF results for all `Bus` instances."""
@@ -457,9 +453,7 @@ class LinearPowerFlowDynamicResults[T: Static | TimestampSnapshots | IntegerSnap
         return self._get_dynamic_results(BaseTransformer, TransformerPfDynamicResults)
 
 
-class NonlinearPowerFlowDynamicResults[
-    T: Static | TimestampSnapshots | IntegerSnapshots
-](_BaseDynamicResults[T]):
+class NonlinearPowerFlowDynamicResults[T: SnapshotsType](_BaseDynamicResults[T]):
     @property
     def of_all_buses(self) -> BusNonlinearPfDynamicResults:
         """Access dynamic PF results for all `Bus` instances."""

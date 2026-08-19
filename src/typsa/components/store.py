@@ -10,14 +10,12 @@ from pydantic import Field
 
 from typsa.components._base_component import BusTiedComponentKeyed
 from typsa.literal_types import SignType
-from typsa.time_variation import IntegerSnapshots, Series, Static, TimestampSnapshots
+from typsa.time_variation import Series, SnapshotsType, Static
 
 from ._base_component import BaseDynamicResults, BusTied, ENomExtendableComponent
 
 
-class BaseStore[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    ENomExtendableComponent[T], BusTied
-):
+class BaseStore[T: SnapshotsType = Static](ENomExtendableComponent[T], BusTied):
     """Stores provide fundamental inter-temporal storage functionality not limited in charging or discharging power.
 
     [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/stores/)
@@ -83,16 +81,14 @@ class BaseStore[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
     """Lifetime."""
 
 
-class Store[T: Static | TimestampSnapshots | IntegerSnapshots = Static](BaseStore[T]):
+class Store[T: SnapshotsType = Static](BaseStore[T]):
     e_nom: float = Field(default=0.0, ge=0.0)
     """Nominal energy capacity (i.e. limit on `e`)."""
 
     e_nom_extendable: Literal[False] = False  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
-class ExtendableStore[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    BaseStore[T]
-):
+class ExtendableStore[T: SnapshotsType = Static](BaseStore[T]):
     e_nom_mod: float = Field(default=0.0, ge=0.0)
     """Nominal energy capacity of the store module. Introduces integer variables if set."""
 

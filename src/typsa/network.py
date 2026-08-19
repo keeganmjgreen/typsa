@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import datetime as dt
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from copy import deepcopy
-from typing import Any, Sequence, assert_never, cast
+from typing import Any, assert_never, cast
 
 import pandas as pd
 import pydantic
@@ -35,6 +35,7 @@ from typsa.results import (
 from typsa.time_variation import (
     IntegerSnapshots,
     RangedSeries,
+    SnapshotsType,
     Static,
     TimestampedSeries,
     TimestampSnapshots,
@@ -50,9 +51,7 @@ from .components._base_component import (
 )
 
 
-class _AccessorsMixin[T: Static | TimestampSnapshots | IntegerSnapshots](
-    PypsaNetworkDerivative[T]
-):
+class _AccessorsMixin[T: SnapshotsType](PypsaNetworkDerivative[T]):
     @property
     def plot(self) -> pypsa.plot.PlotAccessor:
         """Access plotting functionality."""
@@ -64,9 +63,7 @@ class _AccessorsMixin[T: Static | TimestampSnapshots | IntegerSnapshots](
         return self._pypsa_network.statistics
 
 
-class _SubNetworksAccessible[T: Static | TimestampSnapshots | IntegerSnapshots](
-    PypsaNetworkDerivative[T]
-):
+class _SubNetworksAccessible[T: SnapshotsType](PypsaNetworkDerivative[T]):
     @property
     def sub_networks(self) -> list[SubNetwork]:
         static_df = self._get_pypsa_network_components(SubNetwork).static
@@ -136,9 +133,7 @@ class _SubNetworksAccessible[T: Static | TimestampSnapshots | IntegerSnapshots](
         return components_by_sub_network
 
 
-class _Optimizable[T: Static | TimestampSnapshots | IntegerSnapshots](
-    PypsaNetworkDerivative[T]
-):
+class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
     def optimize(
         self,
         snapshots: T | None = None,
@@ -290,9 +285,7 @@ class _Optimizable[T: Static | TimestampSnapshots | IntegerSnapshots](
         return optimized_network, optimization_info
 
 
-class _Simulatable[T: Static | TimestampSnapshots | IntegerSnapshots](
-    ComponentsPortal[T]
-):
+class _Simulatable[T: SnapshotsType](ComponentsPortal[T]):
     def lpf(
         self,
         snapshots: T | None = None,
@@ -380,7 +373,7 @@ class _Simulatable[T: Static | TimestampSnapshots | IntegerSnapshots](
         return df
 
 
-class Network[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
+class Network[T: SnapshotsType = Static](
     _AccessorsMixin[T], _Optimizable[T], _Simulatable[T]
 ):
     def __init__(self, snapshots: T = Static()) -> None:
@@ -410,7 +403,7 @@ class Network[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
                 assert_never(unreachable)
 
     @classmethod
-    def from_pypsa_network[T2: Static | TimestampSnapshots | IntegerSnapshots](
+    def from_pypsa_network[T2: SnapshotsType](
         cls, pypsa_network: pypsa.Network, snapshots_class: type[T2]
     ) -> Network[T2]:
         """Create a `typsa.Network` from a `pypsa.Network`."""
@@ -421,9 +414,9 @@ class Network[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
         return network
 
     @staticmethod
-    def _snapshots_from_pypsa_network[
-        T2: Static | TimestampSnapshots | IntegerSnapshots
-    ](pypsa_network: pypsa.Network, snapshots_class: type[T2]) -> T2:
+    def _snapshots_from_pypsa_network[T2: SnapshotsType](
+        pypsa_network: pypsa.Network, snapshots_class: type[T2]
+    ) -> T2:
         unique_weighting_rows = pypsa_network.snapshot_weightings.drop_duplicates()
         if (
             len(unique_weighting_rows) != 1
@@ -495,13 +488,13 @@ class Network[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
         return TopologyDeterminedNetwork(pypsa_network_copy, self._snapshots_class)
 
 
-class TopologyDeterminedNetwork[T: Static | TimestampSnapshots | IntegerSnapshots](
+class TopologyDeterminedNetwork[T: SnapshotsType](
     _AccessorsMixin[T], _Optimizable[T], _Simulatable[T], _SubNetworksAccessible[T]
 ):
     pass
 
 
-class OptimizedNetwork[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
+class OptimizedNetwork[T: SnapshotsType = Static](
     _AccessorsMixin[T], _Simulatable[T], _SubNetworksAccessible[T]
 ):
     @property

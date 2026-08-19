@@ -8,7 +8,7 @@ import pandas
 from pydantic import BaseModel, ConfigDict, Field
 
 from typsa.literal_types import ControlType
-from typsa.time_variation import IntegerSnapshots, Series, Static, TimestampSnapshots
+from typsa.time_variation import Series, SnapshotsType, Static
 
 from ._base_component import BaseComponent, BaseDynamicResults, ComponentKeyed
 
@@ -21,7 +21,7 @@ class Coordinates(BaseModel):
     """Latitude."""
 
 
-class Bus[T: Static | TimestampSnapshots | IntegerSnapshots = Static](BaseComponent[T]):
+class Bus[T: SnapshotsType = Static](BaseComponent[T]):
     """Fundamental node where all components attach.
 
     [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/buses/)

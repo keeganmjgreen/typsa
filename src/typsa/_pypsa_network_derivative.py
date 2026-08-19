@@ -32,6 +32,7 @@ from typsa.components.transformer import (
 from typsa.time_variation import (
     IntegerSnapshots,
     RangedSeries,
+    SnapshotsType,
     Static,
     TimestampedSeries,
     TimestampSnapshots,
@@ -44,7 +45,7 @@ from .components._base_component import (
 )
 
 
-class PypsaNetworkDerivative[T: Static | TimestampSnapshots | IntegerSnapshots]:
+class PypsaNetworkDerivative[T: SnapshotsType]:
     _pypsa_network: pypsa.Network
     _snapshots_class: type[T]
 
@@ -83,9 +84,7 @@ class PypsaNetworkDerivative[T: Static | TimestampSnapshots | IntegerSnapshots]:
             )
 
 
-class ComponentsPortal[T: Static | TimestampSnapshots | IntegerSnapshots](
-    PypsaNetworkDerivative[T]
-):
+class ComponentsPortal[T: SnapshotsType](PypsaNetworkDerivative[T]):
     @property
     def buses(self) -> ComponentKeyed[dict[str, Bus[T]]]:
         """Get all `Bus` instances."""

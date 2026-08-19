@@ -140,3 +140,6 @@ class RangedSeries(Series[IntegerSnapshots]):
         else:
             integers = list(self.input.keys())
         return IntegerSnapshots(integers, self.spacing)
+
+
+type SnapshotsType = Static | TimestampSnapshots | IntegerSnapshots

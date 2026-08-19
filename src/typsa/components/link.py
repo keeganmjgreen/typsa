@@ -9,7 +9,7 @@ import pandas
 from pydantic import BaseModel, Field
 
 from typsa.components._base_component import ComponentKeyed
-from typsa.time_variation import IntegerSnapshots, Series, Static, TimestampSnapshots
+from typsa.time_variation import Series, SnapshotsType, Static
 
 from ._base_component import BaseDynamicResults, PNomExtendableComponent
 
@@ -20,9 +20,7 @@ class BusConnection(BaseModel):
     efficiency: float = Field(default=1.0, gt=0.0, le=1.0)
 
 
-class BaseLink[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    PNomExtendableComponent[T]
-):
+class BaseLink[T: SnapshotsType = Static](PNomExtendableComponent[T]):
     """Links are used for controllable directed flows between two or more buses with a flexible energy carriers (e.g. HVDC links, converters, conversions between carriers).
 
     [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/links/)
@@ -89,7 +87,7 @@ class BaseLink[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
     )
 
 
-class Link[T: Static | TimestampSnapshots | IntegerSnapshots = Static](BaseLink[T]):
+class Link[T: SnapshotsType = Static](BaseLink[T]):
     p_nom: float = Field(default=0.0, ge=0.0)
     """Limit of power which can pass through link (in units of `bus0`)."""
 
@@ -98,9 +96,7 @@ class Link[T: Static | TimestampSnapshots | IntegerSnapshots = Static](BaseLink[
     committable: Literal[False] = False  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
-class ExtendableLink[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    BaseLink[T]
-):
+class ExtendableLink[T: SnapshotsType = Static](BaseLink[T]):
     p_nom_mod: float = Field(default=0.0, ge=0.0)
     """Unit size of link module (e.g. fixed blocks of 100 MW)."""
 
@@ -121,9 +117,7 @@ class ExtendableLink[T: Static | TimestampSnapshots | IntegerSnapshots = Static]
     committable: Literal[False] = False  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
-class CommittableLink[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    Link[T]
-):
+class CommittableLink[T: SnapshotsType = Static](Link[T]):
     committable: Literal[True] = True  # pyright: ignore[reportIncompatibleVariableOverride]
 
     start_up_cost: float = Field(default=0.0, ge=0.0)

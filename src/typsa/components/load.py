@@ -9,14 +9,12 @@ from pydantic import Field
 
 from typsa.components._base_component import BusTiedComponentKeyed
 from typsa.literal_types import SignType
-from typsa.time_variation import IntegerSnapshots, Series, Static, TimestampSnapshots
+from typsa.time_variation import Series, SnapshotsType, Static
 
 from ._base_component import BaseComponent, BaseDynamicResults, BusTied
 
 
-class Load[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    BaseComponent[T], BusTied
-):
+class Load[T: SnapshotsType = Static](BaseComponent[T], BusTied):
     """Loads represent a demand at the bus they are connected to (e.g. PQ power consumer).
 
     [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/loads/)

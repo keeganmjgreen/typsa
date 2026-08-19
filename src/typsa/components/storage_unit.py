@@ -10,14 +10,12 @@ from pydantic import Field
 
 from typsa.components._base_component import BusTiedComponentKeyed
 from typsa.literal_types import ControlType, SignType
-from typsa.time_variation import IntegerSnapshots, Series, Static, TimestampSnapshots
+from typsa.time_variation import Series, SnapshotsType, Static
 
 from ._base_component import BaseDynamicResults, BusTied, PNomExtendableComponent
 
 
-class BaseStorageUnit[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    PNomExtendableComponent[T], BusTied
-):
+class BaseStorageUnit[T: SnapshotsType = Static](PNomExtendableComponent[T], BusTied):
     """Storage units enable inter-temporal energy shifting with fixed nominal-energy-to-nominal-power ratio.
 
     [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/storage_units/)
@@ -107,18 +105,14 @@ class BaseStorageUnit[T: Static | TimestampSnapshots | IntegerSnapshots = Static
     """Inflow to the state of charge (e.g. due to river inflow in hydro reservoir)."""
 
 
-class StorageUnit[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    BaseStorageUnit[T]
-):
+class StorageUnit[T: SnapshotsType = Static](BaseStorageUnit[T]):
     p_nom: float = Field(default=0.0, ge=0.0)
     """Nominal power for limits on `p` in optimisation."""
 
     p_nom_extendable: Literal[False] = False  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
-class ExtendableStorageUnit[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    BaseStorageUnit[T]
-):
+class ExtendableStorageUnit[T: SnapshotsType = Static](BaseStorageUnit[T]):
     p_nom_mod: float = Field(default=0.0, ge=0.0)
     """Nominal power of the storage unit module. Introduces integer variables if set."""
 

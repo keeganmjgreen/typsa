@@ -1,16 +1,15 @@
 import dataclasses
-from typing import Any, ClassVar, Mapping, cast
+from collections.abc import Mapping
+from typing import Any, ClassVar, cast
 
 import pandas as pd
 import pydantic
 from pydantic import BaseModel, ConfigDict, Field
 
-from typsa.time_variation import IntegerSnapshots, Static, TimestampSnapshots
+from typsa.time_variation import SnapshotsType, Static
 
 
-class BaseComponent[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    BaseModel
-):
+class BaseComponent[T: SnapshotsType = Static](BaseModel):
     model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True)
 
     class_name: ClassVar[str]
@@ -70,27 +69,19 @@ class ENom(Capacity):
     pass
 
 
-class BaseExtendableComponent[
-    T: Static | TimestampSnapshots | IntegerSnapshots = Static
-](BaseComponent[T]):
+class BaseExtendableComponent[T: SnapshotsType = Static](BaseComponent[T]):
     EXTENDABLE_COLUMN_PREFIX: ClassVar[str]
 
 
-class PNomExtendableComponent[
-    T: Static | TimestampSnapshots | IntegerSnapshots = Static
-](BaseExtendableComponent[T]):
+class PNomExtendableComponent[T: SnapshotsType = Static](BaseExtendableComponent[T]):
     EXTENDABLE_COLUMN_PREFIX = "p_nom"
 
 
-class SNomExtendableComponent[
-    T: Static | TimestampSnapshots | IntegerSnapshots = Static
-](BaseExtendableComponent[T]):
+class SNomExtendableComponent[T: SnapshotsType = Static](BaseExtendableComponent[T]):
     EXTENDABLE_COLUMN_PREFIX = "s_nom"
 
 
-class ENomExtendableComponent[
-    T: Static | TimestampSnapshots | IntegerSnapshots = Static
-](BaseExtendableComponent[T]):
+class ENomExtendableComponent[T: SnapshotsType = Static](BaseExtendableComponent[T]):
     EXTENDABLE_COLUMN_PREFIX = "e_nom"
 
 

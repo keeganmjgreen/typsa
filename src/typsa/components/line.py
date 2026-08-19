@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from typsa.components._base_component import ComponentKeyed
 from typsa.standard_types import StandardLineType
-from typsa.time_variation import IntegerSnapshots, Series, Static, TimestampSnapshots
+from typsa.time_variation import Series, SnapshotsType, Static
 
 from ._base_component import (
     BaseDynamicResults,
@@ -44,9 +44,7 @@ class StandardLineParameters(BaseModel):
     """Number of parallel circuits. Can also be fractional."""
 
 
-class BaseLine[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    SNomExtendableComponent[T]
-):
+class BaseLine[T: SnapshotsType = Static](SNomExtendableComponent[T]):
     """Lines include distribution and transmission lines, overhead lines and cables.
 
     [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/lines/)
@@ -88,16 +86,14 @@ class BaseLine[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
     """Terrain factor for increasing `length` for `capital_cost` calculation."""
 
 
-class Line[T: Static | TimestampSnapshots | IntegerSnapshots = Static](BaseLine[T]):
+class Line[T: SnapshotsType = Static](BaseLine[T]):
     s_nom: float = Field(default=0.0, ge=0.0)
     """Limit of apparent power which can pass through branch in either direction."""
 
     s_nom_extendable: Literal[False] = False  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
-class ExtendableLine[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    BaseLine[T]
-):
+class ExtendableLine[T: SnapshotsType = Static](BaseLine[T]):
     s_nom_mod: float = Field(default=0.0, ge=0.0)
     """Modular unit size of line expansion of `s_nom` (e.g. fixed rating of added circuit). Introduces integer variables."""
 

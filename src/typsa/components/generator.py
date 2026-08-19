@@ -10,14 +10,12 @@ from pydantic import Field
 
 from typsa.components._base_component import BusTiedComponentKeyed
 from typsa.literal_types import ControlType, SignType
-from typsa.time_variation import IntegerSnapshots, Series, Static, TimestampSnapshots
+from typsa.time_variation import Series, SnapshotsType, Static
 
 from ._base_component import BaseDynamicResults, BusTied, PNomExtendableComponent
 
 
-class BaseGenerator[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    PNomExtendableComponent[T], BusTied
-):
+class BaseGenerator[T: SnapshotsType = Static](PNomExtendableComponent[T], BusTied):
     """Power generator for the bus carrier it attaches to.
 
     [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/generators/)
@@ -86,9 +84,7 @@ class BaseGenerator[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
     """Weighting of a generator. Only used for network clustering."""
 
 
-class Generator[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    BaseGenerator[T]
-):
+class Generator[T: SnapshotsType = Static](BaseGenerator[T]):
     p_nom: float = Field(default=0.0, ge=0.0)
     """Nominal power for limits  on `p` in optimization."""
 
@@ -97,9 +93,7 @@ class Generator[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
     committable: Literal[False] = False  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
-class ExtendableGenerator[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    BaseGenerator[T]
-):
+class ExtendableGenerator[T: SnapshotsType = Static](BaseGenerator[T]):
     p_nom_mod: float = Field(default=0.0, ge=0.0)
     """Nominal power of the generator module (e.g. fixed unit size of a nuclear power plant). Introduces integer variables if set."""
 
@@ -120,9 +114,7 @@ class ExtendableGenerator[T: Static | TimestampSnapshots | IntegerSnapshots = St
     committable: Literal[False] = False  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
-class CommittableGenerator[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    Generator[T]
-):
+class CommittableGenerator[T: SnapshotsType = Static](Generator[T]):
     committable: Literal[True] = True  # pyright: ignore[reportIncompatibleVariableOverride]
 
     start_up_cost: float = Field(default=0.0, ge=0.0)

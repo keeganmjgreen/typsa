@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from typsa.components._base_component import ComponentKeyed
 from typsa.standard_types import StandardTransformerType
-from typsa.time_variation import IntegerSnapshots, Series, Static, TimestampSnapshots
+from typsa.time_variation import Series, SnapshotsType, Static
 
 from ._base_component import (
     BaseDynamicResults,
@@ -53,9 +53,7 @@ class StandardTransformerParameters(BaseModel):
     """Determines position relative to the neutral tap position."""
 
 
-class BaseTransformer[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    SNomExtendableComponent[T]
-):
+class BaseTransformer[T: SnapshotsType = Static](SNomExtendableComponent[T]):
     """2-winding transformer.
 
     [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/transformers/)
@@ -94,18 +92,14 @@ class BaseTransformer[T: Static | TimestampSnapshots | IntegerSnapshots = Static
     """Lifetime of transformer."""
 
 
-class Transformer[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    BaseTransformer[T]
-):
+class Transformer[T: SnapshotsType = Static](BaseTransformer[T]):
     s_nom: float = Field(default=0.0, ge=0.0)
     """Limit of apparent power which can pass through branch in either direction."""
 
     s_nom_extendable: Literal[False] = False  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
-class ExtendableTransformer[T: Static | TimestampSnapshots | IntegerSnapshots = Static](
-    BaseTransformer[T]
-):
+class ExtendableTransformer[T: SnapshotsType = Static](BaseTransformer[T]):
     s_nom_mod: float = Field(default=0.0, ge=0.0)
     """Modular unit size of transformer expansion of `s_nom`. Introduces integer variables."""
 
