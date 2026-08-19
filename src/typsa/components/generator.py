@@ -84,7 +84,7 @@ class BaseGenerator[T: SnapshotsType = Static](PNomExtendableComponent[T], BusTi
     """Weighting of a generator. Only used for network clustering."""
 
 
-class Generator[T: SnapshotsType = Static](BaseGenerator[T]):
+class SimpleGenerator[T: SnapshotsType = Static](BaseGenerator[T]):
     p_nom: float = Field(default=0.0, ge=0.0)
     """Nominal power for limits  on `p` in optimization."""
 
@@ -114,7 +114,7 @@ class ExtendableGenerator[T: SnapshotsType = Static](BaseGenerator[T]):
     committable: Literal[False] = False  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
-class CommittableGenerator[T: SnapshotsType = Static](Generator[T]):
+class CommittableGenerator[T: SnapshotsType = Static](SimpleGenerator[T]):
     committable: Literal[True] = True  # pyright: ignore[reportIncompatibleVariableOverride]
 
     start_up_cost: float = Field(default=0.0, ge=0.0)
@@ -143,6 +143,11 @@ class CommittableGenerator[T: SnapshotsType = Static](Generator[T]):
 
     ramp_limit_shut_down: float | None = Field(default=None, gt=0.0, le=1.0)
     """Maximum active power decrease at shut down, per unit of the nominal power. Ignored if None."""
+
+
+type Generator[T: SnapshotsType] = (
+    SimpleGenerator[T] | ExtendableGenerator[T] | CommittableGenerator[T]
+)
 
 
 class GeneratorBaseDynamicResults(BaseDynamicResults):

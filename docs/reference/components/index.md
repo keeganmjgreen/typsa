@@ -4,7 +4,7 @@ TyPSA provides Python classes for defining components of different types ([`Bus`
 
 Your IDE's type checking will verify that the correct data types are being provided while you develop your code. When you run your code, [Pydantic](https://docs.pydantic.dev/latest/) validation ensures that your data inputs are sensible.
 
-Some types of component have multiple component classes, each of which inherits shared attributes from a parent class. For example, the [generator](generator.md) component type has [`Generator`](generator.md#components.generator.Generator), [`ExtendableGenerator`](generator.md#components.generator.ExtendableGenerator), and [`CommittableGenerator`](generator.md#components.generator.CommittableGenerator) classes, all of which inherit from [`BaseGenerator`](generator.md#components.generator.BaseGenerator).
+Some types of component have multiple component classes, each of which inherits shared attributes from a parent class. For example, the [generator](generator.md) component type has [`SimpleGenerator`](generator.md#components.generator.SimpleGenerator), [`ExtendableGenerator`](generator.md#components.generator.ExtendableGenerator), and [`CommittableGenerator`](generator.md#components.generator.CommittableGenerator) classes, all of which inherit from [`BaseGenerator`](generator.md#components.generator.BaseGenerator).
 
 ## Component Results
 

@@ -105,7 +105,7 @@ class BaseStorageUnit[T: SnapshotsType = Static](PNomExtendableComponent[T], Bus
     """Inflow to the state of charge (e.g. due to river inflow in hydro reservoir)."""
 
 
-class StorageUnit[T: SnapshotsType = Static](BaseStorageUnit[T]):
+class SimpleStorageUnit[T: SnapshotsType = Static](BaseStorageUnit[T]):
     p_nom: float = Field(default=0.0, ge=0.0)
     """Nominal power for limits on `p` in optimisation."""
 
@@ -129,6 +129,9 @@ class ExtendableStorageUnit[T: SnapshotsType = Static](BaseStorageUnit[T]):
 
     capital_cost: float = Field(default=0.0, ge=0.0)
     """Fixed period costs of extending `p_nom` by 1 MW, including periodized investment costs and periodic fixed O&M costs (e.g. annuitized investment costs)."""
+
+
+type StorageUnit[T: SnapshotsType] = SimpleStorageUnit[T] | ExtendableStorageUnit[T]
 
 
 class StorageUnitBaseDynamicResults(BaseDynamicResults):

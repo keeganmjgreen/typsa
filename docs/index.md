@@ -146,14 +146,14 @@ load_2 = Load(
     p_set=1500,
 )
 
-gen_1 = Generator(
+gen_1 = SimpleGenerator(
     name="gen_1",
     bus=zone_1.name,
     p_nom=2000,
     marginal_cost=10,
     marginal_cost_quadratic=0.005,
 )
-gen_2 = Generator(
+gen_2 = SimpleGenerator(
     name="gen_2",
     bus=zone_2.name,
     p_nom=2000,
@@ -161,7 +161,7 @@ gen_2 = Generator(
     marginal_cost_quadratic=0.01,
 )
 
-line = Line(
+line = SimpleLine(
     name="line_1",
     bus0="zone_1",
     bus1="zone_2",
@@ -217,7 +217,7 @@ Using PyPSA, one often needs to consult the documentation to know:
 - What are the types, valid values, and defaults for each attribute.
 - Which attributes are compatible with each other.
 
-With TyPSA, `typsa.components` lists available components. Each component class lists its attributes, and their types, validation, and defaults. Different subclasses are used to separate attributes of a given component type that are not compatible with each other. For example, the [`ExtendableLine`](components/line.md#components.line.ExtendableLine) class has the [`s_nom_mod`](components/line.md#components.line.ExtendableLine.s_nom_mod) attribute, but [`Line`](components/line.md#components.line.Line) does not. Similarly, on the output side, [`ExtendableLineOptimizationStaticResults`](components/line.md#components.line.ExtendableLineOptimizationStaticResults) has [`s_nom_opt`](components/line.md#components.line.ExtendableLineOptimizationStaticResults.s_nom_opt), but [`LineOptimizationStaticResults`](components/line.md#components.line.LineOptimizationStaticResults) does not.
+With TyPSA, `typsa.components` lists available components. Each component class lists its attributes, and their types, validation, and defaults. Different subclasses are used to separate attributes of a given component type that are not compatible with each other. For example, the [`ExtendableLine`](components/line.md#components.line.ExtendableLine) class has the [`s_nom_mod`](components/line.md#components.line.ExtendableLine.s_nom_mod) attribute, but [`SimpleLine`](components/line.md#components.line.SimpleLine) does not. Similarly, on the output side, [`ExtendableLineOptimizationStaticResults`](components/line.md#components.line.ExtendableLineOptimizationStaticResults) has [`s_nom_opt`](components/line.md#components.line.ExtendableLineOptimizationStaticResults.s_nom_opt), but [`LineOptimizationStaticResults`](components/line.md#components.line.LineOptimizationStaticResults) does not.
 
 ## Benefits of TyPSA
 

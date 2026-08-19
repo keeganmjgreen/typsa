@@ -1,6 +1,6 @@
 # Line
 
-Use the [`Line`](#components.line.Line) class to represent a transmission or distribution line with a given apparent power capacity ([`s_nom`](#components.line.Line.s_nom)).
+Use the [`SimpleLine`](#components.line.SimpleLine) class to represent a transmission or distribution line with a given apparent power capacity ([`s_nom`](#components.line.SimpleLine.s_nom)).
 
 Set `parameters=CustomLineParameters(...)` to represent a line with given values for series reactance ([`x`](#components.line.CustomLineParameters.x)), series resistance ([`r`](#components.line.CustomLineParameters.r)), shunt conductivity ([`g`](#components.line.CustomLineParameters.g)) and shunt susceptance ([`b`](#components.line.CustomLineParameters.b)).
 
@@ -10,7 +10,7 @@ Use the [`ExtendableLine`](#components.line.ExtendableLine) class to represent a
 
 ## API Reference
 
-[`Line`](#components.line.Line) and [`ExtendableLine`](#components.line.ExtendableLine) both inherit from the [`BaseLine`](#components.line.BaseLine) parent class.
+[`SimpleLine`](#components.line.SimpleLine) and [`ExtendableLine`](#components.line.ExtendableLine) both inherit from the [`BaseLine`](#components.line.BaseLine) parent class.
 
 ::: components.line
     options:
@@ -24,7 +24,7 @@ Use the [`ExtendableLine`](#components.line.ExtendableLine) class to represent a
         - CustomLineParameters
         - StandardLineParameters
         - BaseLine
-        - Line
+        - SimpleLine
         - ExtendableLine
         - LineOptimizationStaticResults
         - ExtendableLineOptimizationStaticResults

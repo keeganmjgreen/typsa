@@ -1,12 +1,12 @@
 # Store
 
-Use the [`Store`](#components.store.Store) class to represent an energy store with unlimited power capacity and given energy capacity ([`e_nom`](#components.store.Store.e_nom)), in order to optimize its active power over time ([`StoreOptimizationDynamicResults.p`](#components.store.StoreBaseDynamicResults.p)).
+Use the [`SimpleStore`](#components.store.SimpleStore) class to represent an energy store with unlimited power capacity and given energy capacity ([`e_nom`](#components.store.SimpleStore.e_nom)), in order to optimize its active power over time ([`StoreOptimizationDynamicResults.p`](#components.store.StoreBaseDynamicResults.p)).
 
 Use the [`ExtendableStore`](#components.store.ExtendableStore) class to represent a hypothetical store with an energy capacity that is flexible, in order to also optimize the energy capacity ([`ExtendableStoreOptimizationStaticResults.e_nom_opt`](#components.store.ExtendableStoreOptimizationStaticResults.e_nom_opt)).
 
 ## API Reference
 
-[`Store`](#components.store.Store) and [`ExtendableStore`](#components.store.ExtendableStore) both inherit from the [`BaseStore`](#components.store.BaseStore) parent class.
+[`SimpleStore`](#components.store.SimpleStore) and [`ExtendableStore`](#components.store.ExtendableStore) both inherit from the [`BaseStore`](#components.store.BaseStore) parent class.
 
 ::: components.store
     options:
@@ -18,7 +18,7 @@ Use the [`ExtendableStore`](#components.store.ExtendableStore) class to represen
       show_source: false
       members:
         - BaseStore
-        - Store
+        - SimpleStore
         - ExtendableStore
         - ExtendableStoreOptimizationStaticResults
         - StoreBaseDynamicResults

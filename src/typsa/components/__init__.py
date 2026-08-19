@@ -1,19 +1,24 @@
 from .bus import Bus
 from .carrier import Carrier
-from .generator import CommittableGenerator, ExtendableGenerator, Generator
+from .generator import CommittableGenerator, ExtendableGenerator, SimpleGenerator
 from .global_constraint import GlobalConstraint
-from .line import CustomLineParameters, ExtendableLine, Line, StandardLineParameters
-from .link import CommittableLink, ExtendableLink, Link
+from .line import (
+    CustomLineParameters,
+    ExtendableLine,
+    SimpleLine,
+    StandardLineParameters,
+)
+from .link import CommittableLink, ExtendableLink, SimpleLink
 from .load import Load
 from .shunt_impedance import ShuntImpedance
-from .storage_unit import ExtendableStorageUnit, StorageUnit
-from .store import ExtendableStore, Store
+from .storage_unit import ExtendableStorageUnit, SimpleStorageUnit
+from .store import ExtendableStore, SimpleStore
 from .sub_network import SubNetwork
 from .transformer import (
     CustomTransformerParameters,
     ExtendableTransformer,
+    SimpleTransformer,
     StandardTransformerParameters,
-    Transformer,
 )
 
 __all__ = [
@@ -29,16 +34,16 @@ __all__ = [
     "ExtendableStorageUnit",
     "ExtendableStore",
     "ExtendableTransformer",
-    "Generator",
     "GlobalConstraint",
-    "Line",
-    "Link",
     "Load",
     "ShuntImpedance",
+    "SimpleGenerator",
+    "SimpleLine",
+    "SimpleLink",
+    "SimpleStorageUnit",
+    "SimpleStore",
+    "SimpleTransformer",
     "StandardLineParameters",
     "StandardTransformerParameters",
-    "StorageUnit",
-    "Store",
     "SubNetwork",
-    "Transformer",
 ]

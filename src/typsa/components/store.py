@@ -81,7 +81,7 @@ class BaseStore[T: SnapshotsType = Static](ENomExtendableComponent[T], BusTied):
     """Lifetime."""
 
 
-class Store[T: SnapshotsType = Static](BaseStore[T]):
+class SimpleStore[T: SnapshotsType = Static](BaseStore[T]):
     e_nom: float = Field(default=0.0, ge=0.0)
     """Nominal energy capacity (i.e. limit on `e`)."""
 
@@ -105,6 +105,9 @@ class ExtendableStore[T: SnapshotsType = Static](BaseStore[T]):
 
     capital_cost: float = Field(default=0.0, ge=0.0)
     """Fixed period costs of extending `e_nom` by 1 MWh, including periodized investment costs and periodic fixed O&M costs (e.g. annuitized investment costs)."""
+
+
+type Store[T: SnapshotsType] = SimpleStore[T] | ExtendableStore[T]
 
 
 class StoreBaseDynamicResults(BaseDynamicResults):

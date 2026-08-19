@@ -1,5 +1,11 @@
 import typsa
-from typsa.components import Bus, CustomLineParameters, Generator, Line, Load
+from typsa.components import (
+    Bus,
+    CustomLineParameters,
+    Load,
+    SimpleGenerator,
+    SimpleLine,
+)
 
 network = typsa.Network()
 
@@ -18,14 +24,14 @@ load_2 = Load(
 )
 
 
-gen_1 = Generator(
+gen_1 = SimpleGenerator(
     name="gen_1",
     bus=zone_1.name,
     p_nom=2000,
     marginal_cost=10,
     marginal_cost_quadratic=0.005,
 )
-gen_2 = Generator(
+gen_2 = SimpleGenerator(
     name="gen_2",
     bus=zone_2.name,
     p_nom=2000,
@@ -33,7 +39,7 @@ gen_2 = Generator(
     marginal_cost_quadratic=0.01,
 )
 
-line = Line(
+line = SimpleLine(
     name="line_1",
     bus0="zone_1",
     bus1="zone_2",

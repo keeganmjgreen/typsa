@@ -1,6 +1,6 @@
 # Generator
 
-Use the [`Generator`](#components.generator.Generator) class to represent a power generator with a given active power capacity ([`p_nom`](#components.generator.Generator.p_nom)), in order to optimize its active power over time ([`GeneratorDynamicResults.p`](#components.generator.GeneratorBaseDynamicResults.p)).
+Use the [`SimpleGenerator`](#components.generator.SimpleGenerator) class to represent a power generator with a given active power capacity ([`p_nom`](#components.generator.SimpleGenerator.p_nom)), in order to optimize its active power over time ([`GeneratorDynamicResults.p`](#components.generator.GeneratorBaseDynamicResults.p)).
 
 Use the [`ExtendableGenerator`](#components.generator.ExtendableGenerator) class to represent a hypothetical generator with an active power capacity that is flexible, in order to also optimize the active power capacity ([`ExtendableGeneratorOptimizationStaticResults.p_nom_opt`](#components.generator.ExtendableGeneratorOptimizationStaticResults.p_nom_opt)).
 
@@ -8,7 +8,7 @@ Use the [`CommittableGenerator`](#components.generator.CommittableGenerator) cla
 
 ## API Reference
 
-[`Generator`](#components.generator.Generator), [`ExtendableGenerator`](#components.generator.ExtendableGenerator), and [`CommittableGenerator`](#components.generator.CommittableGenerator) all inherit from the [`BaseGenerator`](#components.generator.BaseGenerator) parent class.
+[`SimpleGenerator`](#components.generator.SimpleGenerator), [`ExtendableGenerator`](#components.generator.ExtendableGenerator), and [`CommittableGenerator`](#components.generator.CommittableGenerator) all inherit from the [`BaseGenerator`](#components.generator.BaseGenerator) parent class.
 
 ::: components.generator
     options:
@@ -20,7 +20,7 @@ Use the [`CommittableGenerator`](#components.generator.CommittableGenerator) cla
       show_source: false
       members:
         - BaseGenerator
-        - Generator
+        - SimpleGenerator
         - ExtendableGenerator
         - CommittableGenerator
         - ExtendableGeneratorOptimizationStaticResults

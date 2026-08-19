@@ -165,13 +165,17 @@ class OptimizationStaticResults[T: SnapshotsType]:
 
     @property
     def of_all_lines(self) -> ComponentKeyed[dict[str, LineOptimizationStaticResults]]:
-        """Access static optimization results for all `Line`/`ExtendableLine` instances."""
+        """Access static optimization results for all `SimpleLine`/`ExtendableLine`
+        instances.
+        """
         return ComponentKeyed(
             self._get_static_results(BaseLine, LineOptimizationStaticResults)
         )
 
     def of_line(self, line: BaseLine) -> LineOptimizationStaticResults:
-        """Access static optimization results for a `Line`/`ExtendableLine` instance."""
+        """Access static optimization results for a `SimpleLine`/`ExtendableLine`
+        instance.
+        """
         return self.of_all_lines.all[line.name]
 
     @property
@@ -285,7 +289,7 @@ class OptimizationDynamicResults[T: SnapshotsType](_BaseDynamicResults[T]):
     def of_all_generators(self) -> GeneratorOptimizationDynamicResults:
         """Access dynamic optimization results for all generators, whether
         `CommittableGenerator` instances or (non-committable)
-        `Generator`/`ExtendableGenerator` instances.
+        `SimpleGenerator`/`ExtendableGenerator` instances.
         """
         return self._get_dynamic_results(
             BaseGenerator,
@@ -294,8 +298,8 @@ class OptimizationDynamicResults[T: SnapshotsType](_BaseDynamicResults[T]):
 
     @property
     def of_generators(self) -> GeneratorOptimizationDynamicResults:
-        """Access dynamic optimization results for all `Generator`/`ExtendableGenerator`
-        instances.
+        """Access dynamic optimization results for all
+        `SimpleGenerator`/`ExtendableGenerator` instances.
         """
         return self._get_dynamic_results(
             BaseGenerator,
@@ -316,7 +320,7 @@ class OptimizationDynamicResults[T: SnapshotsType](_BaseDynamicResults[T]):
 
     @property
     def of_all_lines(self) -> LineOptimizationDynamicResults:
-        """Access dynamic optimization results for all `Line`/`ExtendableLine`
+        """Access dynamic optimization results for all `SimpleLine`/`ExtendableLine`
         instances.
         """
         return self._get_dynamic_results(BaseLine, LineOptimizationDynamicResults)
@@ -324,13 +328,13 @@ class OptimizationDynamicResults[T: SnapshotsType](_BaseDynamicResults[T]):
     @property
     def of_all_links(self) -> LinkOptimizationDynamicResults:
         """Access dynamic optimization results for all links, whether `CommittableLink`
-        instances or (non-committable) `Link`/`ExtendableLink` instances.
+        instances or (non-committable) `SimpleLink`/`ExtendableLink` instances.
         """
         return self._get_dynamic_results(BaseLink, LinkOptimizationDynamicResults)
 
     @property
     def of_links(self) -> LinkOptimizationDynamicResults:
-        """Access dynamic optimization results for all `Link`/`ExtendableLink`
+        """Access dynamic optimization results for all `SimpleLink`/`ExtendableLink`
         instances.
         """
         return self._get_dynamic_results(
@@ -363,7 +367,7 @@ class OptimizationDynamicResults[T: SnapshotsType](_BaseDynamicResults[T]):
     @property
     def of_all_storage_units(self) -> StorageUnitOptimizationDynamicResults:
         """Access dynamic optimization results for all
-        `StorageUnit`/`ExtendableStorageUnit` instances.
+        `SimpleStorageUnit`/`ExtendableStorageUnit` instances.
         """
         return self._get_dynamic_results(
             BaseStorageUnit, StorageUnitOptimizationDynamicResults
@@ -371,7 +375,7 @@ class OptimizationDynamicResults[T: SnapshotsType](_BaseDynamicResults[T]):
 
     @property
     def of_all_stores(self) -> StoreOptimizationDynamicResults:
-        """Access dynamic optimization results for all `Store`/`ExtendableStore`
+        """Access dynamic optimization results for all `SimpleStore`/`ExtendableStore`
         instances.
         """
         return self._get_dynamic_results(BaseStore, StoreOptimizationDynamicResults)
@@ -407,19 +411,19 @@ class LinearPowerFlowDynamicResults[T: SnapshotsType](_BaseDynamicResults[T]):
     @property
     def of_all_generators(self) -> GeneratorPfDynamicResults:
         """Access dynamic LPF results for all
-        `Generator`/`ExtendableGenerator`/`CommittableGenerator` instances.
+        `SimpleGenerator`/`ExtendableGenerator`/`CommittableGenerator` instances.
         """
         return self._get_dynamic_results(BaseGenerator, GeneratorPfDynamicResults)
 
     @property
     def of_all_lines(self) -> LinePfDynamicResults:
-        """Access dynamic LPF results for all `Line`/`ExtendableLine` instances."""
+        """Access dynamic LPF results for all `SimpleLine`/`ExtendableLine` instances."""
         return self._get_dynamic_results(BaseLine, LinePfDynamicResults)
 
     @property
     def of_all_links(self) -> LinkPfDynamicResults:
-        """Access dynamic LPF results for all `Link`/`ExtendableLink`/`CommittableLink`
-        instances.
+        """Access dynamic LPF results for all
+        `SimpleLink`/`ExtendableLink`/`CommittableLink` instances.
         """
         return self._get_dynamic_results(BaseLink, LinkPfDynamicResults)
 
@@ -435,14 +439,14 @@ class LinearPowerFlowDynamicResults[T: SnapshotsType](_BaseDynamicResults[T]):
 
     @property
     def of_all_storage_units(self) -> StorageUnitPfDynamicResults:
-        """Access dynamic LPF results for all `StorageUnit`/`ExtendableStorageUnit`
-        instances.
+        """Access dynamic LPF results for all
+        `SimpleStorageUnit`/`ExtendableStorageUnit` instances.
         """
         return self._get_dynamic_results(BaseStorageUnit, StorageUnitPfDynamicResults)
 
     @property
     def of_all_stores(self) -> StorePfDynamicResults:
-        """Access dynamic LPF results for all `Store`/`ExtendableStore` instances."""
+        """Access dynamic LPF results for all `SimpleStore`/`ExtendableStore` instances."""
         return self._get_dynamic_results(BaseStore, StorePfDynamicResults)
 
     @property
@@ -462,7 +466,7 @@ class NonlinearPowerFlowDynamicResults[T: SnapshotsType](_BaseDynamicResults[T])
     @property
     def of_all_generators(self) -> GeneratorNonlinearPfDynamicResults:
         """Access dynamic PF results for all
-        `Generator`/`ExtendableGenerator`/`CommittableGenerator` instances.
+        `SimpleGenerator`/`ExtendableGenerator`/`CommittableGenerator` instances.
         """
         return self._get_dynamic_results(
             BaseGenerator, GeneratorNonlinearPfDynamicResults
@@ -470,12 +474,12 @@ class NonlinearPowerFlowDynamicResults[T: SnapshotsType](_BaseDynamicResults[T])
 
     @property
     def of_all_lines(self) -> LineNonlinearPfDynamicResults:
-        """Access dynamic PF results for all `Line`/`ExtendableLine` instances."""
+        """Access dynamic PF results for all `SimpleLine`/`ExtendableLine` instances."""
         return self._get_dynamic_results(BaseLine, LineNonlinearPfDynamicResults)
 
     @property
     def of_all_links(self) -> LinkNonlinearPfDynamicResults:
-        """Access dynamic PF results for all `Link`/`ExtendableLink`/`CommittableLink`
+        """Access dynamic PF results for all `SimpleLink`/`ExtendableLink`/`CommittableLink`
         instances.
         """
         return self._get_dynamic_results(BaseLink, LinkNonlinearPfDynamicResults)
@@ -494,7 +498,7 @@ class NonlinearPowerFlowDynamicResults[T: SnapshotsType](_BaseDynamicResults[T])
 
     @property
     def of_all_storage_units(self) -> StorageUnitNonlinearPfDynamicResults:
-        """Access dynamic PF results for all `StorageUnit`/`ExtendableStorageUnit`
+        """Access dynamic PF results for all `SimpleStorageUnit`/`ExtendableStorageUnit`
         instances.
         """
         return self._get_dynamic_results(
@@ -503,7 +507,7 @@ class NonlinearPowerFlowDynamicResults[T: SnapshotsType](_BaseDynamicResults[T])
 
     @property
     def of_all_stores(self) -> StoreNonlinearPfDynamicResults:
-        """Access dynamic PF results for all `Store`/`ExtendableStore` instances."""
+        """Access dynamic PF results for all `SimpleStore`/`ExtendableStore` instances."""
         return self._get_dynamic_results(BaseStore, StoreNonlinearPfDynamicResults)
 
     @property

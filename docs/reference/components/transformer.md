@@ -1,6 +1,6 @@
 # Transformer
 
-Use the [`Transformer`](#components.transformer.Transformer) class to represent a transformer with a given apparent power capacity ([`s_nom`](#components.transformer.Transformer.s_nom)).
+Use the [`SimpleTransformer`](#components.transformer.SimpleTransformer) class to represent a transformer with a given apparent power capacity ([`s_nom`](#components.transformer.SimpleTransformer.s_nom)).
 
 Set `parameters=CustomTransformerParameters(...)` to represent a transformer with given values for series reactance ([`x`](#components.transformer.CustomTransformerParameters.x)), series resistance ([`r`](#components.transformer.CustomTransformerParameters.r)), shunt conductivity ([`g`](#components.transformer.CustomTransformerParameters.g)), shunt susceptance ([`b`](#components.transformer.CustomTransformerParameters.b)), [`tap_ratio`](#components.transformer.CustomTransformerParameters.tap_ratio), [`tap_side`](#components.transformer.CustomTransformerParameters.tap_side), and [`phase_shift`](#components.transformer.CustomTransformerParameters.phase_shift).
 
@@ -10,7 +10,7 @@ Use the [`ExtendableTransformer`](#components.transformer.ExtendableTransformer)
 
 ## API Reference
 
-[`Transformer`](#components.transformer.Transformer) and [`ExtendableTransformer`](#components.transformer.ExtendableTransformer) both inherit from the [`BaseTransformer`](#components.transformer.BaseTransformer) parent class.
+[`SimpleTransformer`](#components.transformer.SimpleTransformer) and [`ExtendableTransformer`](#components.transformer.ExtendableTransformer) both inherit from the [`BaseTransformer`](#components.transformer.BaseTransformer) parent class.
 
 ::: components.transformer
     options:
@@ -24,7 +24,7 @@ Use the [`ExtendableTransformer`](#components.transformer.ExtendableTransformer)
         - CustomTransformerParameters
         - StandardTransformerParameters
         - BaseTransformer
-        - Transformer
+        - SimpleTransformer
         - ExtendableTransformer
         - TransformerOptimizationStaticResults
         - ExtendableTransformerOptimizationStaticResults

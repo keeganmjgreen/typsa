@@ -32,9 +32,9 @@ network = typsa.Network(
 Most PyPSA (and thus TyPSA) component attributes accept time series data (indexed by timestamps or integers) in addition to accepting static data. For example:
 
 ``` py
-from typsa.components import Generator
+from typsa.components import SimpleGenerator
 
-generator = Generator(
+generator = SimpleGenerator(
     name="generator",
     bus=...,
     p_nom=<float>,  # Can only be static value.
@@ -47,11 +47,11 @@ generator = Generator(
 
 A `TimestampedSeries` is indexed by timestamps (corresponding to `TimestampSnapshots`), and a `RangedSeries` is indexed by integers (corresponding to `IntegerSnapshots`).
 
-When defined with only static values, `generator` will by typed as `Generator[Static]`. When defined with at least one `TimestampedSeries` or `RangedSeries`, `generator` will be typed as `Generator[TimestampSnapshots]` or `Generator[IntegerSnapshots]`, respectively. One cannot mix-and-match `TimestampedSeries` and `RangedSeries` within a component (and thus, not within a `typsa.Network`, either).
+When defined with only static values, `generator` will by typed as `SimpleGenerator[Static]`. When defined with at least one `TimestampedSeries` or `RangedSeries`, `generator` will be typed as `SimpleGenerator[TimestampSnapshots]` or `SimpleGenerator[IntegerSnapshots]`, respectively. One cannot mix-and-match `TimestampedSeries` and `RangedSeries` within a component (and thus, not within a `typsa.Network`, either).
 
-`Generator[TimestampSnapshots]` can only be added to a network typed as `Network[TimestampSnapshots]`.  Likewise, `Generator[IntegerSnapshots]` can only be added to a network typed as `Network[IntegerSnapshots]`. `Generator[Static]` can be added to any network.
+`SimpleGenerator[TimestampSnapshots]` can only be added to a network typed as `Network[TimestampSnapshots]`.  Likewise, `SimpleGenerator[IntegerSnapshots]` can only be added to a network typed as `Network[IntegerSnapshots]`. `SimpleGenerator[Static]` can be added to any network.
 
-The above uses `Generator` as an example but applies to all TyPSA component types. This logic is enforced as part of type checking when using the TyPSA package, without having to run your code.
+The above uses `SimpleGenerator` as an example but applies to all TyPSA component types. This logic is enforced as part of type checking when using the TyPSA package, without having to run your code.
 
 ## API Reference
 

@@ -16,17 +16,23 @@ from typsa.components.generator import (
     CommittableGenerator,
     ExtendableGenerator,
     Generator,
+    SimpleGenerator,
 )
 from typsa.components.global_constraint import GlobalConstraint
-from typsa.components.line import CustomLineParameters, ExtendableLine, Line
-from typsa.components.link import CommittableLink, ExtendableLink, Link
+from typsa.components.line import CustomLineParameters, ExtendableLine, Line, SimpleLine
+from typsa.components.link import CommittableLink, ExtendableLink, Link, SimpleLink
 from typsa.components.load import Load
 from typsa.components.shunt_impedance import ShuntImpedance
-from typsa.components.storage_unit import ExtendableStorageUnit, StorageUnit
-from typsa.components.store import ExtendableStore, Store
+from typsa.components.storage_unit import (
+    ExtendableStorageUnit,
+    SimpleStorageUnit,
+    StorageUnit,
+)
+from typsa.components.store import ExtendableStore, SimpleStore, Store
 from typsa.components.transformer import (
     CustomTransformerParameters,
     ExtendableTransformer,
+    SimpleTransformer,
     Transformer,
 )
 from typsa.time_variation import (
@@ -98,14 +104,12 @@ class ComponentsPortal[T: SnapshotsType](PypsaNetworkDerivative[T]):
     @property
     def generators(
         self,
-    ) -> BusTiedComponentKeyed[
-        dict[str, Generator[T] | ExtendableGenerator[T] | CommittableGenerator[T]]
-    ]:
-        """Get all `Generator`, `ExtendableGenerator`, and `CommittableGenerator`
+    ) -> BusTiedComponentKeyed[dict[str, Generator[T]]]:
+        """Get all `SimpleGenerator`, `ExtendableGenerator`, and `CommittableGenerator`
         instances.
         """
         components = (
-            self._get_components(Generator, Generator[T])
+            self._get_components(SimpleGenerator, SimpleGenerator[T])
             | self._get_components(ExtendableGenerator, ExtendableGenerator[T])
             | self._get_components(CommittableGenerator, CommittableGenerator[T])
         )
@@ -119,20 +123,20 @@ class ComponentsPortal[T: SnapshotsType](PypsaNetworkDerivative[T]):
         return ComponentKeyed(self._get_components(GlobalConstraint, GlobalConstraint))
 
     @property
-    def lines(self) -> ComponentKeyed[dict[str, Line[T] | ExtendableLine[T]]]:
-        """Get all `Line` and `ExtendableLine` instances."""
+    def lines(self) -> ComponentKeyed[dict[str, Line[T]]]:
+        """Get all `SimpleLine` and `ExtendableLine` instances."""
         return ComponentKeyed(
-            self._get_components(Line, Line[T])
+            self._get_components(SimpleLine, SimpleLine[T])
             | self._get_components(ExtendableLine, ExtendableLine[T])
         )
 
     @property
     def links(
         self,
-    ) -> ComponentKeyed[dict[str, Link[T] | ExtendableLink[T] | CommittableLink[T]]]:
-        """Get all `Link`, `ExtendableLink`, and `CommittableLink` instances."""
+    ) -> ComponentKeyed[dict[str, Link[T]]]:
+        """Get all `SimpleLink`, `ExtendableLink`, and `CommittableLink` instances."""
         return ComponentKeyed(
-            self._get_components(Link, Link[T])
+            self._get_components(SimpleLink, SimpleLink[T])
             | self._get_components(ExtendableLink, ExtendableLink[T])
             | self._get_components(CommittableLink, CommittableLink[T])
         )
@@ -156,10 +160,10 @@ class ComponentsPortal[T: SnapshotsType](PypsaNetworkDerivative[T]):
     @property
     def storage_units(
         self,
-    ) -> BusTiedComponentKeyed[dict[str, StorageUnit[T] | ExtendableStorageUnit[T]]]:
-        """Get all `StorageUnit` and `ExtendableStorageUnit` instances."""
+    ) -> BusTiedComponentKeyed[dict[str, StorageUnit[T]]]:
+        """Get all `SimpleStorageUnit` and `ExtendableStorageUnit` instances."""
         components = self._get_components(
-            StorageUnit, StorageUnit[T]
+            SimpleStorageUnit, SimpleStorageUnit[T]
         ) | self._get_components(ExtendableStorageUnit, ExtendableStorageUnit[T])
         return BusTiedComponentKeyed(
             components, components, list(self.buses.all.keys())
@@ -168,11 +172,11 @@ class ComponentsPortal[T: SnapshotsType](PypsaNetworkDerivative[T]):
     @property
     def stores(
         self,
-    ) -> BusTiedComponentKeyed[dict[str, Store[T] | ExtendableStore[T]]]:
-        """Get all `Store` and `ExtendableStore` instances."""
-        components = self._get_components(Store, Store[T]) | self._get_components(
-            ExtendableStore, ExtendableStore[T]
-        )
+    ) -> BusTiedComponentKeyed[dict[str, Store[T]]]:
+        """Get all `SimpleStore` and `ExtendableStore` instances."""
+        components = self._get_components(
+            SimpleStore, SimpleStore[T]
+        ) | self._get_components(ExtendableStore, ExtendableStore[T])
         return BusTiedComponentKeyed(
             components, components, list(self.buses.all.keys())
         )
@@ -180,10 +184,10 @@ class ComponentsPortal[T: SnapshotsType](PypsaNetworkDerivative[T]):
     @property
     def transformers(
         self,
-    ) -> ComponentKeyed[dict[str, Transformer[T] | ExtendableTransformer[T]]]:
-        """Get all `Transformer` and `ExtendableTransformer` instances."""
+    ) -> ComponentKeyed[dict[str, Transformer[T]]]:
+        """Get all `SimpleTransformer` and `ExtendableTransformer` instances."""
         return ComponentKeyed(
-            self._get_components(Transformer, Transformer[T])
+            self._get_components(SimpleTransformer, SimpleTransformer[T])
             | self._get_components(ExtendableTransformer, ExtendableTransformer[T])
         )
 
@@ -244,9 +248,9 @@ class ComponentsPortal[T: SnapshotsType](PypsaNetworkDerivative[T]):
                 parameters_dict = {
                     k: component_dicts[component_name].pop(k)
                     for k in list(component_dicts[component_name].keys())
-                    if issubclass(base_class, Line)
+                    if issubclass(base_class, SimpleLine)
                     and k in CustomLineParameters.model_fields
-                    or issubclass(base_class, Transformer)
+                    or issubclass(base_class, SimpleTransformer)
                     and k in CustomTransformerParameters.model_fields
                 }
                 component_dicts[component_name]["parameters"] = parameters_dict

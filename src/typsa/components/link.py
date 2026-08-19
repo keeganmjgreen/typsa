@@ -87,7 +87,7 @@ class BaseLink[T: SnapshotsType = Static](PNomExtendableComponent[T]):
     )
 
 
-class Link[T: SnapshotsType = Static](BaseLink[T]):
+class SimpleLink[T: SnapshotsType = Static](BaseLink[T]):
     p_nom: float = Field(default=0.0, ge=0.0)
     """Limit of power which can pass through link (in units of `bus0`)."""
 
@@ -117,7 +117,7 @@ class ExtendableLink[T: SnapshotsType = Static](BaseLink[T]):
     committable: Literal[False] = False  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
-class CommittableLink[T: SnapshotsType = Static](Link[T]):
+class CommittableLink[T: SnapshotsType = Static](SimpleLink[T]):
     committable: Literal[True] = True  # pyright: ignore[reportIncompatibleVariableOverride]
 
     start_up_cost: float = Field(default=0.0, ge=0.0)
@@ -146,6 +146,9 @@ class CommittableLink[T: SnapshotsType = Static](Link[T]):
 
     ramp_limit_shut_down: float | None = Field(default=None, gt=0.0, le=1.0)
     """Maximum decrease at shut down, per unit of `p_nom`. Ignored if None."""
+
+
+type Link[T: SnapshotsType] = SimpleLink[T] | ExtendableLink[T] | CommittableLink[T]
 
 
 class LinkBaseDynamicResults(BaseDynamicResults):

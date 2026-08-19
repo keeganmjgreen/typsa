@@ -12,15 +12,15 @@ from linopy.constants import SolverStatus, TerminationCondition
 
 from typsa._pypsa_network_derivative import ComponentsPortal, PypsaNetworkDerivative
 from typsa.components.bus import Bus, BusControl, SlackBusControl
-from typsa.components.generator import Generator
-from typsa.components.line import BaseLine, Line
-from typsa.components.link import Link
-from typsa.components.storage_unit import StorageUnit
-from typsa.components.store import Store
+from typsa.components.generator import SimpleGenerator
+from typsa.components.line import BaseLine, SimpleLine
+from typsa.components.link import SimpleLink
+from typsa.components.storage_unit import SimpleStorageUnit
+from typsa.components.store import SimpleStore
 from typsa.components.sub_network import SubNetwork
 from typsa.components.transformer import (
     BaseTransformer,
-    Transformer,
+    SimpleTransformer,
 )
 from typsa.results import (
     Capacities,
@@ -91,11 +91,11 @@ class _SubNetworksAccessible[T: SnapshotsType](PypsaNetworkDerivative[T]):
 
     @property
     def sub_network_by_line(self) -> dict[str, str]:
-        return self._get_sub_network_by_component(Line)
+        return self._get_sub_network_by_component(SimpleLine)
 
     @property
     def sub_network_by_transformer(self) -> dict[str, str]:
-        return self._get_sub_network_by_component(Transformer)
+        return self._get_sub_network_by_component(SimpleTransformer)
 
     @property
     def buses_by_sub_network(self) -> dict[str, list[str]]:
@@ -116,7 +116,7 @@ class _SubNetworksAccessible[T: SnapshotsType](PypsaNetworkDerivative[T]):
         )
 
     def _get_sub_network_by_component(
-        self, component_class: type[Bus | Line | Transformer]
+        self, component_class: type[Bus | SimpleLine | SimpleTransformer]
     ) -> dict[str, str]:
         static_df = self._get_pypsa_network_components(component_class).static
         return {
@@ -504,22 +504,22 @@ class OptimizedNetwork[T: SnapshotsType = Static](
         """
         capacities = deepcopy(self.static_results.capacities)
         capacities.generators.all.update(
-            self._get_non_extendable_component_capacities(Generator, PNom)
+            self._get_non_extendable_component_capacities(SimpleGenerator, PNom)
         )
         capacities.lines.all.update(
-            self._get_non_extendable_component_capacities(Line, SNom)
+            self._get_non_extendable_component_capacities(SimpleLine, SNom)
         )
         capacities.links.all.update(
-            self._get_non_extendable_component_capacities(Link, PNom)
+            self._get_non_extendable_component_capacities(SimpleLink, PNom)
         )
         capacities.storage_units.all.update(
-            self._get_non_extendable_component_capacities(StorageUnit, PNom)
+            self._get_non_extendable_component_capacities(SimpleStorageUnit, PNom)
         )
         capacities.stores.all.update(
-            self._get_non_extendable_component_capacities(Store, ENom)
+            self._get_non_extendable_component_capacities(SimpleStore, ENom)
         )
         capacities.transformers.all.update(
-            self._get_non_extendable_component_capacities(Transformer, SNom)
+            self._get_non_extendable_component_capacities(SimpleTransformer, SNom)
         )
         return capacities
 

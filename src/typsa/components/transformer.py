@@ -92,7 +92,7 @@ class BaseTransformer[T: SnapshotsType = Static](SNomExtendableComponent[T]):
     """Lifetime of transformer."""
 
 
-class Transformer[T: SnapshotsType = Static](BaseTransformer[T]):
+class SimpleTransformer[T: SnapshotsType = Static](BaseTransformer[T]):
     s_nom: float = Field(default=0.0, ge=0.0)
     """Limit of apparent power which can pass through branch in either direction."""
 
@@ -113,6 +113,9 @@ class ExtendableTransformer[T: SnapshotsType = Static](BaseTransformer[T]):
 
     s_nom_set: float | None = Field(default=None, ge=0.0)
     """Set value of `s_nom_opt`."""
+
+
+type Transformer[T: SnapshotsType] = SimpleTransformer[T] | ExtendableTransformer[T]
 
 
 class TransformerOptimizationStaticResults(BaseStaticResults):

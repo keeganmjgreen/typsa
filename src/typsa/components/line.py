@@ -86,7 +86,7 @@ class BaseLine[T: SnapshotsType = Static](SNomExtendableComponent[T]):
     """Terrain factor for increasing `length` for `capital_cost` calculation."""
 
 
-class Line[T: SnapshotsType = Static](BaseLine[T]):
+class SimpleLine[T: SnapshotsType = Static](BaseLine[T]):
     s_nom: float = Field(default=0.0, ge=0.0)
     """Limit of apparent power which can pass through branch in either direction."""
 
@@ -107,6 +107,9 @@ class ExtendableLine[T: SnapshotsType = Static](BaseLine[T]):
 
     s_nom_set: float | None = Field(default=None, ge=0.0)
     """Set value of `s_nom_opt`."""
+
+
+type Line[T: SnapshotsType] = SimpleLine[T] | ExtendableLine[T]
 
 
 class LineOptimizationStaticResults(BaseStaticResults):
