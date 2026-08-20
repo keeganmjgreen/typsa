@@ -431,16 +431,20 @@ class Network[T: SnapshotsType = Static](
         elif issubclass(snapshots_class, TimestampSnapshots):
             if not isinstance(pypsa_network.snapshots, pd.DatetimeIndex):
                 raise TypeError
-            inferred_freq = pd.infer_freq(pypsa_network.snapshots)
-            if inferred_freq is None:
+            unique_timedeltas = cast(
+                pd.TimedeltaIndex,
+                pypsa_network.snapshots.diff(),  # type: ignore
+            )[1:].unique()
+            if len(unique_timedeltas) > 1:
                 raise ValueError("TyPSA expects snapshots to have a uniform frequency")
-            spacing = pd.Timedelta(pd.tseries.frequencies.to_offset(inferred_freq))  # pyright: ignore[reportArgumentType]
-            spacing_hours = spacing / pd.Timedelta(hours=1)
-            if weighting != spacing_hours:
-                raise ValueError(
-                    "TyPSA expects snapshot weightings (in hours) to match the "
-                    "snapshot frequency"
-                )
+            elif len(unique_timedeltas) == 1:
+                spacing = unique_timedeltas[0]
+                spacing_hours = spacing / pd.Timedelta(hours=1)
+                if weighting != spacing_hours:
+                    raise ValueError(
+                        "TyPSA expects snapshot weightings (in hours) to match the "
+                        "snapshot frequency"
+                    )
             snapshots = TimestampSnapshots(pypsa_network.snapshots)
         else:  # issubclass(snapshots_class, IntegerSnapshots)
             assert isinstance(pypsa_network.snapshots, pd.RangeIndex)
