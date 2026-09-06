@@ -50,6 +50,8 @@ from .components._base_component import (
     SNom,
 )
 
+_STATIC = Static()
+
 
 class _AccessorsMixin[T: SnapshotsType](PypsaNetworkDerivative[T]):
     @property
@@ -376,7 +378,7 @@ class _Simulatable[T: SnapshotsType](ComponentsPortal[T]):
 class Network[T: SnapshotsType = Static](
     _AccessorsMixin[T], _Optimizable[T], _Simulatable[T]
 ):
-    def __init__(self, snapshots: T = Static()) -> None:
+    def __init__(self, snapshots: T = _STATIC) -> None:
         """Create a `typsa.Network` with the given snapshots."""
 
         super().__init__(pypsa.Network(), type(snapshots))
