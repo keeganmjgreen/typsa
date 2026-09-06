@@ -23,3 +23,6 @@ requires = [
     "uv_build>=0.10,<0.11", # Pin until stable.
 ]
 build-backend = "uv_build"
+
+[tool.ruff.lint]
+select = ["B", "DTZ", "E", "F", "I", "N", "PERF", "RUF", "W"]
