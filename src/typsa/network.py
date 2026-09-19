@@ -40,6 +40,10 @@ from typsa.time_variation import (
     TimestampedSeries,
     TimestampSnapshots,
 )
+from typsa.transmission_loss_models import (
+    TransmissionLossModel,
+    typsa_transmission_loss_model_to_pypsa,
+)
 
 from .components._base_component import (
     BaseComponent,
@@ -140,13 +144,18 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
         self,
         snapshots: T | None = None,
         multi_investment_periods: bool = False,
-        transmission_losses: int = 0,
+        transmission_losses: bool | TransmissionLossModel = False,
         linearized_unit_commitment: bool = False,
+        model_kwargs: dict[str, Any] | None = None,
         extra_functionality: Callable[[pypsa.Network, pd.Index], None] | None = None,
         assign_all_duals: bool = False,
         solver_name: str | None = None,
         solver_options: dict[str, Any] | None = None,
+        log_to_console: bool | None = None,
         compute_infeasibilities: bool = False,
+        include_objective_constant: bool | None = None,
+        committable_big_m: float | None = None,
+        meshed_thresholds: Sequence[int] | None = None,
         **kwargs: Any,
     ) -> tuple[OptimizedNetwork[T], OptimizationInfo]:
         """Optimize the network (model and solve its optimization problem).
@@ -163,13 +172,20 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
                 else None
             ),
             multi_investment_periods=multi_investment_periods,
-            transmission_losses=transmission_losses,
+            transmission_losses=typsa_transmission_loss_model_to_pypsa(
+                transmission_losses
+            ),
             linearized_unit_commitment=linearized_unit_commitment,
+            model_kwargs=model_kwargs,
             extra_functionality=extra_functionality,
             assign_all_duals=assign_all_duals,
             solver_name=solver_name,
             solver_options=solver_options,
+            log_to_console=log_to_console,
             compute_infeasibilities=compute_infeasibilities,
+            include_objective_constant=include_objective_constant,
+            committable_big_m=committable_big_m,
+            meshed_thresholds=meshed_thresholds,
             **kwargs,
         )
         return self._get_optimization_results(
@@ -182,13 +198,18 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
         overlap: int = 0,
         snapshots: T | None = None,
         multi_investment_periods: bool = False,
-        transmission_losses: int = 0,
+        transmission_losses: bool | TransmissionLossModel = False,
         linearized_unit_commitment: bool = False,
+        model_kwargs: dict[str, Any] | None = None,
         extra_functionality: Callable[[pypsa.Network, pd.Index], None] | None = None,
         assign_all_duals: bool = False,
         solver_name: str | None = None,
         solver_options: dict[str, Any] | None = None,
+        log_to_console: bool | None = None,
         compute_infeasibilities: bool = False,
+        include_objective_constant: bool | None = None,
+        committable_big_m: float | None = None,
+        meshed_thresholds: Sequence[int] | None = None,
         **kwargs: Any,
     ) -> OptimizedNetwork[T]:
         """Optimize the network in a rolling horizon fashion.
@@ -208,15 +229,22 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
                 else None
             ),
             multi_investment_periods=multi_investment_periods,
-            transmission_losses=transmission_losses,
+            transmission_losses=typsa_transmission_loss_model_to_pypsa(
+                transmission_losses
+            ),
             linearized_unit_commitment=linearized_unit_commitment,
+            model_kwargs=model_kwargs,
             horizon=horizon,
             overlap=overlap,
             extra_functionality=extra_functionality,
             assign_all_duals=assign_all_duals,
             solver_name=solver_name,
             solver_options=solver_options,
+            log_to_console=log_to_console,
             compute_infeasibilities=compute_infeasibilities,
+            include_objective_constant=include_objective_constant,
+            committable_big_m=committable_big_m,
+            meshed_thresholds=meshed_thresholds,
             **kwargs,
         )
         return OptimizedNetwork(pypsa_network_copy, self._snapshots_class)
@@ -226,13 +254,18 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
         snapshots: T | None = None,
         branch_outages: Sequence[BaseLine[T] | BaseTransformer[T]] | None = None,
         multi_investment_periods: bool = False,
-        transmission_losses: int = 0,
+        transmission_losses: bool | TransmissionLossModel = False,
         linearized_unit_commitment: bool = False,
+        model_kwargs: dict[str, Any] | None = None,
         extra_functionality: Callable[[pypsa.Network, pd.Index], None] | None = None,
         assign_all_duals: bool = False,
         solver_name: str | None = None,
         solver_options: dict[str, Any] | None = None,
+        log_to_console: bool | None = None,
         compute_infeasibilities: bool = False,
+        include_objective_constant: bool | None = None,
+        committable_big_m: float | None = None,
+        meshed_thresholds: Sequence[int] | None = None,
         **kwargs: Any,
     ) -> tuple[OptimizedNetwork[T], OptimizationInfo]:
         """Compute Security-Constrained Linear Optimal Power Flow (SCLOPF).
@@ -257,13 +290,20 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
                     else None
                 ),
                 multi_investment_periods=multi_investment_periods,
-                transmission_losses=transmission_losses,
+                transmission_losses=typsa_transmission_loss_model_to_pypsa(
+                    transmission_losses
+                ),
                 linearized_unit_commitment=linearized_unit_commitment,
+                model_kwargs=model_kwargs,
                 extra_functionality=extra_functionality,
                 assign_all_duals=assign_all_duals,
                 solver_name=solver_name,
                 solver_options=solver_options,
+                log_to_console=log_to_console,
                 compute_infeasibilities=compute_infeasibilities,
+                include_objective_constant=include_objective_constant,
+                committable_big_m=committable_big_m,
+                meshed_thresholds=meshed_thresholds,
                 **kwargs,
             )
         )
