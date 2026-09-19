@@ -534,14 +534,14 @@ class Network[T: SnapshotsType = Static](
         return TopologyDeterminedNetwork(pypsa_network_copy, self._snapshots_class)
 
 
-class TopologyDeterminedNetwork[T: SnapshotsType](
-    _AccessorsMixin[T], _Optimizable[T], _Simulatable[T], _SubNetworksAccessible[T]
+class TopologyDeterminedNetwork[T: SnapshotsType = Static](
+    _AccessorsMixin[T], _SubNetworksAccessible[T], _Optimizable[T], _Simulatable[T]
 ):
     pass
 
 
 class OptimizedNetwork[T: SnapshotsType = Static](
-    _AccessorsMixin[T], _Simulatable[T], _SubNetworksAccessible[T]
+    _AccessorsMixin[T], _SubNetworksAccessible[T], _Simulatable[T]
 ):
     @property
     def all_capacities(self) -> Capacities:
