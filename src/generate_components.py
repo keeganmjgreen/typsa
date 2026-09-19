@@ -102,7 +102,7 @@ def _component_attr_to_field_json_schema(attr: _ComponentAttrRow) -> _FieldJsonS
     else:
         assert_never(attr.type)
 
-    if attr.status is _AttrStatus.REQUIRED_INPUT and attr.default.lower() in [
+    if attr.status == _AttrStatus.REQUIRED_INPUT and attr.default.lower() in [
         "n/a",
         "nan",
     ]:
@@ -203,7 +203,7 @@ def _process_component(
         {
             attr.attribute: _component_attr_to_field_json_schema(attr)
             for attr in attrs
-            if attr.status is not _AttrStatus.OUTPUT
+            if attr.status != _AttrStatus.OUTPUT
             if "placeholder" not in attr.description.lower()
         }
     )
@@ -216,14 +216,14 @@ def _process_component(
             for n, f in fields.items()
             if (
                 isinstance(f, _DefaultFieldJsonSchema)
-                or component_attrs_by_name[n].status is not _AttrStatus.OPTIONAL_INPUT
+                or component_attrs_by_name[n].status != _AttrStatus.OPTIONAL_INPUT
             )
         ],
     )
     output_json_schemas = {
         a.attribute: _component_attr_to_field_json_schema(a)
         for a in attrs
-        if a.status is _AttrStatus.OUTPUT
+        if a.status == _AttrStatus.OUTPUT
     }
     static_results_json_schema = _make_json_schema(
         title=f"{name}_static_results",
