@@ -5,6 +5,7 @@ description = "A strongly-typed PyPSA wrapper."
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "pandas<3.0",     # PyPSA is not fully compatible with pandas 3.0.
     "pydantic>=2,<3", # Pydantic V1 not tested.
     "pypsa>=1.2,<2",  # A specific version of TyPSA is not necessarily backwards compatible with an older minor PyPSA version, and is not necessarily forwards compatible with newer major PyPSA version.
 ]
