@@ -57,6 +57,10 @@ from .components._base_component import (
 _STATIC = Static()
 
 
+def _snapshots_to_pypsa(snapshots: SnapshotsType | None) -> pd.Index | None:
+    return snapshots.to_index() if snapshots is not None else None
+
+
 class _AccessorsMixin[T: SnapshotsType](PypsaNetworkDerivative[T]):
     @property
     def plot(self) -> pypsa.plot.PlotAccessor:
@@ -166,11 +170,7 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
 
         pypsa_network_copy = self._copy_pypsa_network()
         solver_status, termination_condition = pypsa_network_copy.optimize(
-            snapshots=(
-                snapshots.to_index()  # pyright: ignore[reportArgumentType]
-                if snapshots is not None
-                else None
-            ),
+            snapshots=_snapshots_to_pypsa(snapshots),  # pyright: ignore[reportArgumentType]
             multi_investment_periods=multi_investment_periods,
             transmission_losses=typsa_transmission_loss_model_to_pypsa(
                 transmission_losses
@@ -223,11 +223,7 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
 
         pypsa_network_copy = self._copy_pypsa_network()
         pypsa_network_copy.optimize.optimize_with_rolling_horizon(  # pyright: ignore[reportUnknownMemberType]
-            snapshots=(
-                snapshots.to_index()  # pyright: ignore[reportArgumentType]
-                if snapshots is not None
-                else None
-            ),
+            snapshots=_snapshots_to_pypsa(snapshots),  # pyright: ignore[reportArgumentType]
             multi_investment_periods=multi_investment_periods,
             transmission_losses=typsa_transmission_loss_model_to_pypsa(
                 transmission_losses
@@ -338,11 +334,7 @@ class _Simulatable[T: SnapshotsType](ComponentsPortal[T]):
         pypsa_network_copy.optimize.fix_optimal_capacities()
         pypsa_network_copy.optimize.fix_optimal_dispatch()
         info = pypsa_network_copy.lpf(  # pyright: ignore[reportUnknownMemberType]
-            snapshots=(
-                snapshots.to_index()  # pyright: ignore[reportArgumentType]
-                if snapshots is not None
-                else None
-            ),
+            snapshots=_snapshots_to_pypsa(snapshots),  # pyright: ignore[reportArgumentType]
             skip_pre=skip_pre,
         )
         lpf_dynamic_results = LinearPowerFlowDynamicResults(
@@ -365,11 +357,7 @@ class _Simulatable[T: SnapshotsType](ComponentsPortal[T]):
         pypsa_network_copy.optimize.fix_optimal_capacities()
         pypsa_network_copy.optimize.fix_optimal_dispatch()
         info = pypsa_network_copy.pf(  # pyright: ignore[reportUnknownMemberType]
-            snapshots=(
-                snapshots.to_index()  # pyright: ignore[reportArgumentType]
-                if snapshots is not None
-                else None
-            ),
+            snapshots=_snapshots_to_pypsa(snapshots),  # pyright: ignore[reportArgumentType]
             skip_pre=skip_pre,
             x_tol=x_tol,
             use_seed=use_seed,
