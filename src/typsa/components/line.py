@@ -58,7 +58,9 @@ class BaseLine[T: SnapshotsType = Static](SNomExtendableComponent[T]):
     bus1: str = Field(min_length=1)
     """Name of destination bus to which branch is attached."""
 
-    parameters: CustomLineParameters | StandardLineParameters
+    parameters: CustomLineParameters | StandardLineParameters = Field(
+        default_factory=CustomLineParameters
+    )
     """Line parameters."""
 
     s_nom_extendable: bool
