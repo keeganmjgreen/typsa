@@ -1,4 +1,4 @@
-from .bus import Bus
+from .bus import Bus, Coordinates
 from .carrier import Carrier
 from .generator import CommittableGenerator, ExtendableGenerator, SimpleGenerator
 from .global_constraint import GlobalConstraint
@@ -26,6 +26,7 @@ __all__ = [
     "Carrier",
     "CommittableGenerator",
     "CommittableLink",
+    "Coordinates",
     "CustomLineParameters",
     "CustomTransformerParameters",
     "ExtendableGenerator",
