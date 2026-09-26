@@ -59,8 +59,13 @@ _STATIC = Static()
 
 
 def _snapshots_to_typsa[T2: SnapshotsType](
-    pypsa_network: pypsa.Network, snapshots_class: type[T2]
+    pypsa_network: pypsa.Network,
+    snapshots_class: type[T2],
+    pypsa_snapshots: pd.Index | None = None,
 ) -> T2:
+    pypsa_snapshots = (
+        pypsa_snapshots if pypsa_snapshots is not None else pypsa_network.snapshots
+    )
     unique_weighting_rows = pypsa_network.snapshot_weightings.drop_duplicates()
     if (
         len(unique_weighting_rows) != 1
@@ -73,11 +78,11 @@ def _snapshots_to_typsa[T2: SnapshotsType](
     if issubclass(snapshots_class, Static):
         snapshots = Static()
     elif issubclass(snapshots_class, TimestampSnapshots):
-        if not isinstance(pypsa_network.snapshots, pd.DatetimeIndex):
+        if not isinstance(pypsa_snapshots, pd.DatetimeIndex):
             raise TypeError
         unique_timedeltas = cast(
             pd.TimedeltaIndex,
-            pypsa_network.snapshots.diff(),  # type: ignore
+            pypsa_snapshots.diff(),  # type: ignore
         )[1:].unique()
         if len(unique_timedeltas) > 1:
             raise ValueError("TyPSA expects snapshots to have a uniform frequency")
@@ -89,17 +94,32 @@ def _snapshots_to_typsa[T2: SnapshotsType](
                     "TyPSA expects snapshot weightings (in hours) to match the "
                     "snapshot frequency"
                 )
-        snapshots = TimestampSnapshots(pypsa_network.snapshots)
+        snapshots = TimestampSnapshots(pypsa_snapshots)
     else:  # issubclass(snapshots_class, IntegerSnapshots)
-        assert isinstance(pypsa_network.snapshots, pd.RangeIndex)
+        assert isinstance(pypsa_snapshots, pd.RangeIndex)
         spacing = weighting * dt.timedelta(hours=1)
-        snapshots = IntegerSnapshots(pypsa_network.snapshots, spacing)
+        snapshots = IntegerSnapshots(pypsa_snapshots, spacing)
 
     return cast(T2, snapshots)
 
 
 def _snapshots_to_pypsa(snapshots: SnapshotsType | None) -> pd.Index | None:
     return snapshots.to_index() if snapshots is not None else None
+
+
+def _extra_functionality_to_pyspa[T: SnapshotsType](
+    extra_functionality: Callable[[Network[T], T], None] | None,
+    snapshots_class: type[T],
+) -> Callable[[pypsa.Network, pd.Index], None] | None:
+    if not extra_functionality:
+        return None
+
+    def func(n: pypsa.Network, snapshots: pd.Index) -> None:
+        typsa_network = Network.from_pypsa_network(n, snapshots_class)
+        typsa_snapshots = _snapshots_to_typsa(n, snapshots_class, snapshots)
+        extra_functionality(typsa_network, typsa_snapshots)
+
+    return func
 
 
 class _AccessorsMixin[T: SnapshotsType](PypsaNetworkDerivative[T]):
@@ -197,7 +217,7 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
         transmission_losses: bool | TransmissionLossModel = False,
         linearized_unit_commitment: bool = False,
         model_kwargs: dict[str, Any] | None = None,
-        extra_functionality: Callable[[pypsa.Network, pd.Index], None] | None = None,
+        extra_functionality: Callable[[Network[T], T], None] | None = None,
         assign_all_duals: bool = False,
         solver_name: str | None = None,
         solver_options: dict[str, Any] | None = None,
@@ -223,7 +243,9 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
             ),
             linearized_unit_commitment=linearized_unit_commitment,
             model_kwargs=model_kwargs,
-            extra_functionality=extra_functionality,
+            extra_functionality=_extra_functionality_to_pyspa(
+                extra_functionality, self._snapshots_class
+            ),
             assign_all_duals=assign_all_duals,
             solver_name=solver_name,
             solver_options=solver_options,
@@ -247,7 +269,7 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
         transmission_losses: bool | TransmissionLossModel = False,
         linearized_unit_commitment: bool = False,
         model_kwargs: dict[str, Any] | None = None,
-        extra_functionality: Callable[[pypsa.Network, pd.Index], None] | None = None,
+        extra_functionality: Callable[[Network[T], T], None] | None = None,
         assign_all_duals: bool = False,
         solver_name: str | None = None,
         solver_options: dict[str, Any] | None = None,
@@ -278,7 +300,9 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
             model_kwargs=model_kwargs,
             horizon=horizon,
             overlap=overlap,
-            extra_functionality=extra_functionality,
+            extra_functionality=_extra_functionality_to_pyspa(
+                extra_functionality, self._snapshots_class
+            ),
             assign_all_duals=assign_all_duals,
             solver_name=solver_name,
             solver_options=solver_options,
@@ -299,7 +323,7 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
         transmission_losses: bool | TransmissionLossModel = False,
         linearized_unit_commitment: bool = False,
         model_kwargs: dict[str, Any] | None = None,
-        extra_functionality: Callable[[pypsa.Network, pd.Index], None] | None = None,
+        extra_functionality: Callable[[Network[T], T], None] | None = None,
         assign_all_duals: bool = False,
         solver_name: str | None = None,
         solver_options: dict[str, Any] | None = None,
@@ -337,7 +361,9 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
                 ),
                 linearized_unit_commitment=linearized_unit_commitment,
                 model_kwargs=model_kwargs,
-                extra_functionality=extra_functionality,
+                extra_functionality=_extra_functionality_to_pyspa(
+                    extra_functionality, self._snapshots_class
+                ),
                 assign_all_duals=assign_all_duals,
                 solver_name=solver_name,
                 solver_options=solver_options,
