@@ -8,6 +8,7 @@ from typing import Any, assert_never, cast
 import pandas as pd
 import pydantic
 import pypsa
+from linopy import Model
 from linopy.constants import SolverStatus, TerminationCondition
 
 from typsa._pypsa_network_derivative import ComponentsPortal, PypsaNetworkDerivative
@@ -529,6 +530,10 @@ class TopologyDeterminedNetwork[T: SnapshotsType = Static](
 class OptimizedNetwork[T: SnapshotsType = Static](
     _AccessorsMixin[T], _SubNetworksAccessible[T], _Simulatable[T]
 ):
+    @property
+    def model(self) -> Model:
+        return self._pypsa_network.model
+
     @property
     def all_capacities(self) -> Capacities:
         """Access capacities for components, whether extendable or non-extendable
