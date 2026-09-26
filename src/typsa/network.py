@@ -455,7 +455,9 @@ class Network[T: SnapshotsType = Static](
         """Create a `typsa.Network` with the given snapshots."""
 
         super().__init__(pypsa.Network(), type(snapshots))
+        self._set_snapshots(snapshots)
 
+    def _set_snapshots(self, snapshots: T) -> None:
         # Type annotation of `snapshots` argument of `pypsa.Network.set_snapshots`
         # is incorrect:
         index = cast(Sequence[Any], snapshots.to_index())
