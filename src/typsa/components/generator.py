@@ -15,7 +15,7 @@ from typsa.time_variation import Series, SnapshotsType, Static
 from ._base_component import BaseDynamicResults, BusTied, PNomExtendableComponent
 
 
-class BaseGenerator[T: SnapshotsType = Static](PNomExtendableComponent[T], BusTied):
+class BaseGenerator[T: SnapshotsType = Static](BusTied, PNomExtendableComponent[T]):
     """Power generator for the bus carrier it attaches to.
 
     [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/generators/)

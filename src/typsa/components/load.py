@@ -14,7 +14,7 @@ from typsa.time_variation import Series, SnapshotsType, Static
 from ._base_component import BaseComponent, BaseDynamicResults, BusTied
 
 
-class Load[T: SnapshotsType = Static](BaseComponent[T], BusTied):
+class Load[T: SnapshotsType = Static](BusTied, BaseComponent[T]):
     """Loads represent a demand at the bus they are connected to (e.g. PQ power consumer).
 
     [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/loads/)

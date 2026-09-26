@@ -15,7 +15,7 @@ from typsa.time_variation import Series, SnapshotsType, Static
 from ._base_component import BaseDynamicResults, BusTied, PNomExtendableComponent
 
 
-class BaseStorageUnit[T: SnapshotsType = Static](PNomExtendableComponent[T], BusTied):
+class BaseStorageUnit[T: SnapshotsType = Static](BusTied, PNomExtendableComponent[T]):
     """Storage units enable inter-temporal energy shifting with fixed nominal-energy-to-nominal-power ratio.
 
     [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/storage_units/)

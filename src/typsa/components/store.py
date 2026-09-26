@@ -15,7 +15,7 @@ from typsa.time_variation import Series, SnapshotsType, Static
 from ._base_component import BaseDynamicResults, BusTied, ENomExtendableComponent
 
 
-class BaseStore[T: SnapshotsType = Static](ENomExtendableComponent[T], BusTied):
+class BaseStore[T: SnapshotsType = Static](BusTied, ENomExtendableComponent[T]):
     """Stores provide fundamental inter-temporal storage functionality not limited in charging or discharging power.
 
     [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/stores/)
