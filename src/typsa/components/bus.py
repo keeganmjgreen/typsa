@@ -14,10 +14,10 @@ from ._base_component import BaseComponent, BaseDynamicResults, ComponentKeyed
 
 
 class Coordinates(BaseModel):
-    x: float = 0.0
+    x: float
     """Longitude."""
 
-    y: float = 0.0
+    y: float
     """Latitude."""
 
 
@@ -32,7 +32,7 @@ class Bus[T: SnapshotsType = Static](BaseComponent[T]):
     v_nom: float | None = None
     """Nominal voltage."""
 
-    coordinates: Coordinates = Field(default_factory=Coordinates)
+    coordinates: Coordinates = Field(default_factory=(lambda: Coordinates(x=0.0, y=0.0)))
     """Coordinates. The Spatial Reference System Identifier (SRID) can be set in `n.srid`."""
 
     carrier: str = Field(default="AC", min_length=1)
