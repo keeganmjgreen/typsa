@@ -131,7 +131,7 @@ class ExtendableStorageUnit[T: SnapshotsType = Static](BaseStorageUnit[T]):
     """Fixed period costs of extending `p_nom` by 1 MW, including periodized investment costs and periodic fixed O&M costs (e.g. annuitized investment costs)."""
 
 
-type StorageUnit[T: SnapshotsType] = SimpleStorageUnit[T] | ExtendableStorageUnit[T]
+type StorageUnitType[T: SnapshotsType] = SimpleStorageUnit[T] | ExtendableStorageUnit[T]
 
 
 class StorageUnitBaseDynamicResults(BaseDynamicResults):

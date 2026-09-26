@@ -145,7 +145,7 @@ class CommittableGenerator[T: SnapshotsType = Static](SimpleGenerator[T]):
     """Maximum active power decrease at shut down, per unit of the nominal power. Ignored if None."""
 
 
-type Generator[T: SnapshotsType] = (
+type GeneratorType[T: SnapshotsType] = (
     SimpleGenerator[T] | ExtendableGenerator[T] | CommittableGenerator[T]
 )
 

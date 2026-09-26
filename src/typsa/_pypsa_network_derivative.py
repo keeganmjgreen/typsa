@@ -15,20 +15,30 @@ from typsa.components.carrier import Carrier
 from typsa.components.generator import (
     CommittableGenerator,
     ExtendableGenerator,
-    Generator,
+    GeneratorType,
     SimpleGenerator,
 )
 from typsa.components.global_constraint import GlobalConstraint
-from typsa.components.line import CustomLineParameters, ExtendableLine, Line, SimpleLine
-from typsa.components.link import CommittableLink, ExtendableLink, Link, SimpleLink
+from typsa.components.line import (
+    CustomLineParameters,
+    ExtendableLine,
+    LineType,
+    SimpleLine,
+)
+from typsa.components.link import (
+    CommittableLink,
+    ExtendableLink,
+    LinkType,
+    SimpleLink,
+)
 from typsa.components.load import Load
 from typsa.components.shunt_impedance import ShuntImpedance
 from typsa.components.storage_unit import (
     ExtendableStorageUnit,
     SimpleStorageUnit,
-    StorageUnit,
+    StorageUnitType,
 )
-from typsa.components.store import ExtendableStore, SimpleStore, Store
+from typsa.components.store import ExtendableStore, SimpleStore, StoreType
 from typsa.components.transformer import (
     CustomTransformerParameters,
     ExtendableTransformer,
@@ -104,7 +114,7 @@ class ComponentsPortal[T: SnapshotsType](PypsaNetworkDerivative[T]):
     @property
     def generators(
         self,
-    ) -> BusTiedComponentKeyed[dict[str, Generator[T]]]:
+    ) -> BusTiedComponentKeyed[dict[str, GeneratorType[T]]]:
         """Get all `SimpleGenerator`, `ExtendableGenerator`, and `CommittableGenerator`
         instances.
         """
@@ -123,7 +133,7 @@ class ComponentsPortal[T: SnapshotsType](PypsaNetworkDerivative[T]):
         return ComponentKeyed(self._get_components(GlobalConstraint, GlobalConstraint))
 
     @property
-    def lines(self) -> ComponentKeyed[dict[str, Line[T]]]:
+    def lines(self) -> ComponentKeyed[dict[str, LineType[T]]]:
         """Get all `SimpleLine` and `ExtendableLine` instances."""
         return ComponentKeyed(
             self._get_components(SimpleLine, SimpleLine[T])
@@ -133,7 +143,7 @@ class ComponentsPortal[T: SnapshotsType](PypsaNetworkDerivative[T]):
     @property
     def links(
         self,
-    ) -> ComponentKeyed[dict[str, Link[T]]]:
+    ) -> ComponentKeyed[dict[str, LinkType[T]]]:
         """Get all `SimpleLink`, `ExtendableLink`, and `CommittableLink` instances."""
         return ComponentKeyed(
             self._get_components(SimpleLink, SimpleLink[T])
@@ -160,7 +170,7 @@ class ComponentsPortal[T: SnapshotsType](PypsaNetworkDerivative[T]):
     @property
     def storage_units(
         self,
-    ) -> BusTiedComponentKeyed[dict[str, StorageUnit[T]]]:
+    ) -> BusTiedComponentKeyed[dict[str, StorageUnitType[T]]]:
         """Get all `SimpleStorageUnit` and `ExtendableStorageUnit` instances."""
         components = self._get_components(
             SimpleStorageUnit, SimpleStorageUnit[T]
@@ -172,7 +182,7 @@ class ComponentsPortal[T: SnapshotsType](PypsaNetworkDerivative[T]):
     @property
     def stores(
         self,
-    ) -> BusTiedComponentKeyed[dict[str, Store[T]]]:
+    ) -> BusTiedComponentKeyed[dict[str, StoreType[T]]]:
         """Get all `SimpleStore` and `ExtendableStore` instances."""
         components = self._get_components(
             SimpleStore, SimpleStore[T]

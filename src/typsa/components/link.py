@@ -148,7 +148,7 @@ class CommittableLink[T: SnapshotsType = Static](SimpleLink[T]):
     """Maximum decrease at shut down, per unit of `p_nom`. Ignored if None."""
 
 
-type Link[T: SnapshotsType] = SimpleLink[T] | ExtendableLink[T] | CommittableLink[T]
+type LinkType[T: SnapshotsType] = SimpleLink[T] | ExtendableLink[T] | CommittableLink[T]
 
 
 class LinkBaseDynamicResults(BaseDynamicResults):

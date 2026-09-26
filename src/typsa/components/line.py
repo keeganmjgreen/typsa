@@ -109,7 +109,7 @@ class ExtendableLine[T: SnapshotsType = Static](BaseLine[T]):
     """Set value of `s_nom_opt`."""
 
 
-type Line[T: SnapshotsType] = SimpleLine[T] | ExtendableLine[T]
+type LineType[T: SnapshotsType] = SimpleLine[T] | ExtendableLine[T]
 
 
 class LineOptimizationStaticResults(BaseStaticResults):
