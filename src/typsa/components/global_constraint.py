@@ -22,7 +22,7 @@ type GlobalConstraintType = Literal[
 class GlobalConstraint(BaseComponent[Static]):
     """Constraints in the optimisation problem that apply to multiple components at once.
 
-    [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/global_constraints/)
+    [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/global-constraints/)
     """
 
     class_name: ClassVar = "GlobalConstraint"

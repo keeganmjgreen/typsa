@@ -18,7 +18,7 @@ from ._base_component import BaseDynamicResults, BusTied, PNomExtendableComponen
 class BaseStorageUnit[T: SnapshotsType = Static](BusTied, PNomExtendableComponent[T]):
     """Storage units enable inter-temporal energy shifting with fixed nominal-energy-to-nominal-power ratio.
 
-    [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/storage_units/)
+    [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/storage-units/)
     """
 
     class_name: ClassVar = "StorageUnit"

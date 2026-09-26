@@ -22,7 +22,7 @@ from ._base_component import (
 class ShuntImpedance(BaseComponent[Static], BusTied):
     """Shunt with voltage-dependent admittance.
 
-    [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/shunt_impedances/)
+    [PyPSA user guide for this component.](https://docs.pypsa.org/latest/user-guide/components/shunt-impedances/)
     """
 
     class_name: ClassVar = "ShuntImpedance"
