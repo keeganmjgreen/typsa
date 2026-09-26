@@ -7,397 +7,225 @@
 #       format_version: '1.3'
 #       jupytext_version: 1.19.1
 #   kernelspec:
-#     display_name: ''
+#     display_name: .venv
 #     language: python
-#     name: ''
+#     name: python3
 # ---
-
-# %% tags=["injected-warnings", "hide-cell"]
-# General notebook settings
-import logging
-import warnings
-
-import pypsa
-
-warnings.filterwarnings("error", category=DeprecationWarning)
-logging.getLogger("gurobipy").propagate = False
-pypsa.options.params.optimize.log_to_console = False
 
 # %% [markdown]
 # # Electricity Markets
 #
-# This example gradually builds up more and more complicated energy-only electricity markets in PyPSA, starting from a single bidding zone, going up to multiple bidding zones connected with transmission (NTCs) along with variable renewables and storage.
-
-# %% [markdown]
-# ## Preliminaries
+# *Adapted from: [PyPSA Examples &ndash; Electricity Markets](https://docs.pypsa.org/latest/examples/simple-electricity-market-examples/)*
 #
-# Here libraries are imported and data is defined.
+# PyPSA seeks to minimize the total cost of a network. Because this includes operational costs of electricity market resources such as generators, PyPSA can be used to model electricity markets and clear them. When an electricity market is cleared, it determines which generators to schedule/dispatch as well as the market-clearing price(s).
+#
+# This example shows how to use TyPSA to model increasingly complex electricity markets.
 
 # %%
-import numpy as np
+import datetime as dt
+from typing import Literal
 
-import pypsa
+import pandas as pd
+
+import typsa
+from typsa.components import (
+    Bus,
+    Carrier,
+    Load,
+    SimpleGenerator,
+    SimpleLink,
+    SimpleStorageUnit,
+)
+from typsa.time_variation import IntegerSnapshots, RangedSeries, Static
 
 # %%
-# marginal costs in EUR/MWh
-marginal_costs = {"Wind": 0, "Hydro": 0, "Coal": 30, "Gas": 60, "Oil": 80}
+type Tech = Literal["Wind", "Hydro", "Coal", "Gas", "Oil"]
+type Country = Literal["South Africa", "Mozambique", "Eswatini"]
 
-# power plant capacities (nominal powers in MW) in each country (not necessarily realistic)
-power_plant_p_nom = {
+MARGINAL_COST_LOOKUP: dict[Tech, float] = {
+    "Wind": 0,
+    "Hydro": 0,
+    "Coal": 30,
+    "Gas": 60,
+    "Oil": 80,
+}
+POWER_PLANT_P_NOM_LOOKUP: dict[Country, dict[Tech, float]] = {
     "South Africa": {"Coal": 35000, "Wind": 3000, "Gas": 8000, "Oil": 2000},
-    "Mozambique": {
-        "Hydro": 1200,
-    },
-    "Eswatini": {
-        "Hydro": 600,
-    },
+    "Mozambique": {"Hydro": 1200},
+    "Eswatini": {"Hydro": 600},
+}
+TRANSMISSION_LOOKUP: dict[tuple[Country, Country], float] = {
+    ("South Africa", "Mozambique"): 500,
+    ("South Africa", "Eswatini"): 250,
+    ("Mozambique", "Eswatini"): 100,
+}
+LOAD_LOOKUP: dict[Country, float] = {
+    "South Africa": 42000,
+    "Mozambique": 650,
+    "Eswatini": 250,
 }
 
-# transmission capacities in MW (not necessarily realistic)
-transmission = {
-    "South Africa": {"Mozambique": 500, "Eswatini": 250},
-    "Mozambique": {"Eswatini": 100},
-}
 
-# country electrical loads in MW (not necessarily realistic)
-loads = {"South Africa": 42000, "Mozambique": 650, "Eswatini": 250}
+# %%
+def create_network(countries: list[Country]) -> typsa.Network:
+    network = typsa.Network()
+    network.add_components(Carrier(name="AC"))
+    for country in countries:
+        network.add_components(Bus(name=country))
+        for tech in POWER_PLANT_P_NOM_LOOKUP[country]:
+            network.add_components(
+                SimpleGenerator(
+                    name=f"{country} {tech}",
+                    bus=country,
+                    p_nom=POWER_PLANT_P_NOM_LOOKUP[country][tech],
+                    marginal_cost=MARGINAL_COST_LOOKUP[tech],
+                )
+            )
+        network.add_components(
+            Load(name=f"{country} load", bus=country, p_set=LOAD_LOOKUP[country])
+        )
+    for (country, other_country), p_nom in TRANSMISSION_LOOKUP.items():
+        if country in countries and other_country in countries:
+            network.add_components(
+                SimpleLink(
+                    name=f"{country} - {other_country} link",
+                    bus0=country,
+                    bus1=other_country,
+                    p_nom=p_nom,
+                    p_min_pu=-1,
+                )
+            )
+    return network
+
+
+def report_results(
+    optimized_network: (
+        typsa.network.OptimizedNetwork[Static]
+        | typsa.network.OptimizedNetwork[IntegerSnapshots]
+    ),
+) -> None:
+    print("Generator dispatched power:\n")
+    print(optimized_network.dynamic_results.of_all_generators.p.all.T)
+    print()
+    print("Zone marginal price:\n")
+    print(optimized_network.dynamic_results.of_all_buses.marginal_price.all.T)
+    if len(optimized_network.links.all) > 0:
+        print()
+        print("Transmission:\n")
+        link_dynamic_results = optimized_network.dynamic_results.of_all_links
+        print(
+            pd.concat(
+                {
+                    "power": link_dynamic_results.p0.all.T,
+                    "shadow price": link_dynamic_results.mu_lower.all.T,
+                },
+                axis="columns",
+            ).reorder_levels([1, 0], axis="columns")
+        )
+    if len(optimized_network.storage_units.all) > 0:
+        print()
+        print("Storage unit:\n")
+        storage_unit_dynamic_results = (
+            optimized_network.dynamic_results.of_all_storage_units
+        )
+        print(
+            pd.concat(
+                {
+                    "dispatched power": storage_unit_dynamic_results.p.all,
+                    "state of charge": storage_unit_dynamic_results.state_of_charge.all,
+                },
+                axis="columns",
+            ).reorder_levels([1, 0], axis="columns")
+        )
+
 
 # %% [markdown]
 # ## Single bidding zone with fixed load, one period
-#
-# In this example we consider a single market bidding zone, South Africa.
-#
-# The inelastic load has essentially infinite marginal utility (or higher than the marginal cost of any generator).
+
+# %% tags=["remove_output"]
+optimized_sa_network, _ = create_network(countries=["South Africa"]).optimize()
 
 # %%
-country = "South Africa"
-
-n = pypsa.Network()
-
-n.add("Bus", country)
-
-for tech in power_plant_p_nom[country]:
-    n.add(
-        "Generator",
-        f"{country} {tech}",
-        bus=country,
-        p_nom=power_plant_p_nom[country][tech],
-        marginal_cost=marginal_costs[tech],
-    )
-
-
-n.add("Load", f"{country} load", bus=country, p_set=loads[country]);
-
-# %% [markdown]
-# Run optimisation to determine market dispatch:
-
-# %%
-n.optimize()
-
-# %% [markdown]
-# Print the load active power (P) consumption:
-
-# %%
-n.loads_t.p
-
-# %% [markdown]
-# Print the generator active power (P) dispatch:
-
-# %%
-n.generators_t.p
-
-# %% [markdown]
-# Print the clearing price, which corresponds  to gas:
-
-# %%
-n.buses_t.marginal_price
-
-# %% [markdown]
-# ## Two bidding zones connected by transmission, one period
-#
-# In this example we have bidirectional lossless transmission capacity between two bidding zones. The power transfer is treated as controllable (like an A/NTC (Available/Net Transfer Capacity) or HVDC line). Note that in the physical grid, power would flow passively according to the network impedances.
-
-# %%
-n = pypsa.Network()
-
-countries = ["Mozambique", "South Africa"]
-
-for country in countries:
-    n.add("Bus", country)
-
-    for tech in power_plant_p_nom[country]:
-        n.add(
-            "Generator",
-            f"{country} {tech}",
-            bus=country,
-            p_nom=power_plant_p_nom[country][tech],
-            marginal_cost=marginal_costs[tech],
-        )
-
-    n.add("Load", f"{country} load", bus=country, p_set=loads[country])
-
-    # add transmission as controllable Link
-    if country not in transmission:
-        continue
-
-    for other_country in countries:
-        if other_country not in transmission[country]:
-            continue
-
-        # NB: Link is by default unidirectional, so have to set p_min_pu = -1
-        # to allow bidirectional (i.e. also negative) flow
-        n.add(
-            "Link",
-            f"{country} - {other_country} link",
-            bus0=country,
-            bus1=other_country,
-            p_nom=transmission[country][other_country],
-            p_min_pu=-1,
-        )
-
-# %%
-n.optimize()
-
-# %%
-n.loads_t.p
-
-# %%
-n.generators_t.p
-
-# %% [markdown]
-# The clearing price corresponds to hydro in Mozambique and gas in South Africa.
-
-# %%
-n.buses_t.marginal_price
-
-# %%
-n.links_t.p0
-
-# %% [markdown]
-# The shadow prices of the links measure the inframarginal rent of the link, i.e. the difference between the marginal price of the two bidding zones.
-
-# %%
-n.links_t.mu_lower
+report_results(optimized_sa_network)
 
 # %% [markdown]
 # ## Three bidding zones connected by transmission, one period
-#
-# In this example we have bidirectional lossless transmission capacity between three bidding zones. The power transfer is treated as controllable (like an A/NTC (Available/Net Transfer Capacity) or HVDC line). Note that in the physical grid, power would flow passively according to the network impedances.
+
+# %% tags=["remove_output"]
+optimized_three_country_network, _ = create_network(
+    countries=["South Africa", "Mozambique", "Eswatini"]
+).optimize()
 
 # %%
-n = pypsa.Network()
-
-countries = ["Eswatini", "Mozambique", "South Africa"]
-
-for country in countries:
-    n.add("Bus", country)
-
-    for tech in power_plant_p_nom[country]:
-        n.add(
-            "Generator",
-            f"{country} {tech}",
-            bus=country,
-            p_nom=power_plant_p_nom[country][tech],
-            marginal_cost=marginal_costs[tech],
-        )
-
-    n.add("Load", f"{country} load", bus=country, p_set=loads[country])
-
-    if country not in transmission:
-        continue
-
-    for other_country in countries:
-        if other_country not in transmission[country]:
-            continue
-
-        n.add(
-            "Link",
-            f"{country} - {other_country} link",
-            bus0=country,
-            bus1=other_country,
-            p_nom=transmission[country][other_country],
-            p_min_pu=-1,
-        )
-
-# %%
-n.optimize()
-
-# %%
-n.loads_t.p
-
-# %%
-n.generators_t.p
-
-# %% [markdown]
-# The clearing prices correspond to hydro in Eswatini and Mozambique, and gas in South Africa.
-
-# %%
-n.buses_t.marginal_price
-
-# %%
-n.links_t.p0
-
-# %%
-n.links_t.mu_lower
+report_results(optimized_three_country_network)
 
 # %% [markdown]
 # ## Single bidding zone with price-sensitive industrial load, one period
-#
-# In this example we consider a single market bidding zone, South Africa.
-#
-# Now there is a large industrial load with a marginal utility which is low enough to interact with the generation marginal cost. See also the [demand elasticity example](./demand-elasticity.ipynb).
 
-# %%
-country = "South Africa"
-
-n = pypsa.Network()
-
-n.add("Bus", country)
-
-for tech in power_plant_p_nom[country]:
-    n.add(
-        "Generator",
-        f"{country} {tech}",
+# %% tags=["remove_output"]
+sa_network = create_network(countries=[country := "South Africa"])
+sa_network.add_components(
+    SimpleGenerator(
+        name=f"{country} industrial load",
         bus=country,
-        p_nom=power_plant_p_nom[country][tech],
-        marginal_cost=marginal_costs[tech],
+        p_max_pu=0,
+        p_min_pu=-1,
+        p_nom=8000,
+        marginal_cost=70,
     )
-
-# standard high marginal utility consumers
-n.add("Load", f"{country} load", bus=country, p_set=loads[country])
-
-# add an industrial load as a negative-dispatch generator with marginal utility of 70 EUR/MWh for 8000 MW
-n.add(
-    "Generator",
-    f"{country} industrial load",
-    bus=country,
-    p_max_pu=0,
-    p_min_pu=-1,
-    p_nom=8000,
-    marginal_cost=70,
-);
+)
+optimized_sa_network, _ = sa_network.optimize()
 
 # %%
-n.optimize()
-
-# %%
-n.loads_t.p
-
-# %% [markdown]
-# A look at the generator dispatch shows that only half of industrial load is served, because this maxes out gas; oil is too expensive with a marginal cost of 80 EUR/MWh compared to the industrial load marginal utility of 70 EUR/MWh.
-
-# %%
-n.generators_t.p
-
-# %%
-n.buses_t.marginal_price
+report_results(optimized_sa_network)
 
 # %% [markdown]
 # ## Single bidding zone with fixed load, several periods
-#
-# In this example we consider a single market bidding zone, South Africa.
-#
-# We consider multiple time periods (labelled [0,1,2,3]) to represent variable wind generation.
 
-# %%
-country = "South Africa"
+# %% tags=["remove_output"]
+country: Country = "South Africa"
 
-n = pypsa.Network()
-
-n.set_snapshots(range(4))
-
-n.add("Bus", country)
-
-# availability (p_max_pu) is variable for wind
-for tech in power_plant_p_nom[country]:
-    n.add(
-        "Generator",
-        f"{country} {tech}",
-        bus=country,
-        p_nom=power_plant_p_nom[country][tech],
-        marginal_cost=marginal_costs[tech],
-        p_max_pu=([0.3, 0.6, 0.4, 0.5] if tech == "Wind" else 1),
+sa_network = typsa.Network(IntegerSnapshots(range(4), spacing=dt.timedelta(hours=1)))
+sa_network.add_components(Carrier(name="AC"))
+sa_network.add_components(Bus(name=country))
+for tech in POWER_PLANT_P_NOM_LOOKUP[country]:
+    sa_network.add_components(
+        SimpleGenerator(
+            name=f"{country} {tech}",
+            bus=country,
+            p_nom=POWER_PLANT_P_NOM_LOOKUP[country][tech],
+            marginal_cost=MARGINAL_COST_LOOKUP[tech],
+            p_max_pu=(
+                RangedSeries(pd.Series([0.3, 0.6, 0.4, 0.5])) if tech == "Wind" else 1
+            ),
+        )
     )
+sa_network.add_components(
+    Load(
+        name=f"{country} load",
+        bus=country,
+        p_set=RangedSeries(LOAD_LOOKUP[country] + pd.Series([0, 1000, 3000, 4000])),
+    )
+)
 
-# load which varies over the snapshots
-n.add(
-    "Load",
-    f"{country} load",
-    bus=country,
-    p_set=loads[country] + np.array([0, 1000, 3000, 4000]),
-);
-
-# %%
-n.optimize()
+optimized_sa_network, _ = sa_network.optimize()
 
 # %%
-n.loads_t.p
-
-# %%
-n.generators_t.p
-
-# %%
-n.buses_t.marginal_price
+report_results(optimized_sa_network)
 
 # %% [markdown]
 # ## Single bidding zone with fixed load and storage, several periods
-#
-# In this example we consider a single market bidding zone, South Africa.
-#
-# We consider multiple time periods (labelled [0,1,2,3]) to represent variable wind generation. Storage is allowed to do price arbitrage to reduce oil consumption.
 
-# %%
-country = "South Africa"
-
-n = pypsa.Network()
-
-# snapshots labelled by [0,1,2,3]
-n.set_snapshots(range(4))
-
-n.add("Bus", country)
-
-# p_max_pu is variable for wind
-for tech in power_plant_p_nom[country]:
-    n.add(
-        "Generator",
-        f"{country} {tech}",
+# %% tags=["remove_output"]
+sa_network.add_components(
+    SimpleStorageUnit(
+        name=f"{country} pumped hydro",
         bus=country,
-        p_nom=power_plant_p_nom[country][tech],
-        marginal_cost=marginal_costs[tech],
-        p_max_pu=([0.3, 0.6, 0.4, 0.5] if tech == "Wind" else 1),
+        p_nom=1000,
+        max_hours=6,
     )
-
-# load which varies over the snapshots
-n.add(
-    "Load",
-    f"{country} load",
-    bus=country,
-    p_set=loads[country] + np.array([0, 1000, 3000, 4000]),
 )
-
-# storage unit to do price arbitrage
-n.add(
-    "StorageUnit",
-    f"{country} pumped hydro",
-    bus=country,
-    p_nom=1000,
-    max_hours=6,  # energy storage in terms of hours at full power
-)
+optimized_sa_network, _ = sa_network.optimize()
 
 # %%
-n.optimize()
-
-# %%
-n.loads_t.p
-
-# %%
-n.generators_t.p
-
-# %%
-n.storage_units_t.p
-
-# %%
-n.storage_units_t.state_of_charge
-
-# %%
-n.buses_t.marginal_price
+report_results(optimized_sa_network)

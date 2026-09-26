@@ -12,129 +12,120 @@
 #     name: ''
 # ---
 
-# %% tags=["injected-warnings", "hide-cell"]
-# General notebook settings
-import logging
-import warnings
-
-import pypsa
-
-warnings.filterwarnings("error", category=DeprecationWarning)
-logging.getLogger("gurobipy").propagate = False
-pypsa.options.params.optimize.log_to_console = False
-
 # %% [markdown]
 # # Security-Constrained LOPF
 #
-# In this example, the dispatch of generators is optimised using the security-constrained linear optimal power flow (SCLOPF) functionality of PyPSA, to guarantee that no branches are overloaded in the event of certain branch outages.
+# *Adapted from: [PyPSA Examples &ndash; Security-Constrained LOPF](https://docs.pypsa.org/latest/examples/scigrid-sclopf/)*
 
-# %%
+# %% tags=["remove_output"]
+from typing import cast
+
+import pandas as pd
 import pypsa
 
-n = pypsa.examples.scigrid_de()
+import typsa
+from typsa.network import OptimizedNetwork
+from typsa.time_variation import TimestampSnapshots
 
-# correct some infeasibilties in the network
+# %% tags=["remove_output"]
+pypsa_network = pypsa.examples.scigrid_de()
+
 for line_name in ["316", "527", "602"]:
-    n.lines.loc[line_name, "s_nom"] = 1200
+    pypsa_network.lines.loc[line_name, "s_nom"] = 1200
 
-now = n.snapshots[0]
+network = typsa.Network.from_pypsa_network(pypsa_network, TimestampSnapshots)
 
-n.plot(bus_size=0);
+now = network.snapshots.timestamps[0]
 
-# %% [markdown]
-# First, let's run the network without any $N-1$ security constraints and see how much it costs to operate the system.:
+# %% tags=["remove_output"]
+network.plot(bus_size=0)  # type: ignore
 
-# %%
-n0 = n.copy()
-n0.optimize(snapshots=now)
-n0.statistics.opex().sum()
-
-# %% [markdown]
-# The security-constrained linear optimal power flow (SCLOPF) is executed using the `n.optimize.optimize_security_constrained()` method.
-# This method takes a list of snapshots (here: `now`) and a list of branches that are to be considered as outages (here, the 30 lines with the highest loading).
+# %% tags=["remove_output"]
+lopf_network, _ = network.optimize(TimestampSnapshots([now]))
 
 # %%
-branch_outages = (n0.lines_t.p0.loc[now] / n0.lines.s_nom).nlargest(30).index
-n.optimize.optimize_security_constrained(
-    now, branch_outages=branch_outages, log_to_console=False
+lopf_opex = lopf_network.statistics.opex().sum()
+print(f"{lopf_opex = }")
+
+# %% tags=["remove_output"]
+line_loadings = cast(
+    pd.Series, lopf_network.dynamic_results.of_all_lines.p0.all.loc[now]
+) / pd.Series(lopf_network.all_capacities.lines.all)
+lines = network.lines.all
+branch_outages = [lines[outage] for outage in line_loadings.nlargest(30).index]
+sclopf_network, _ = network.optimize_security_constrained(
+    TimestampSnapshots([now]),
+    branch_outages,
+    log_to_console=True,
 )
-n.statistics.opex().sum()
-
-
-# %% [markdown]
-# You can see that the cost of operating the system in the given hour rises from 332 k€ to 427 k€ when the security constraints are applied.
-#
-# The maps below indicate the difference in the dispatch patterns, line flows and marginal prices between the $N-0$ (first) and $N-1$ (second) cases.
 
 # %%
-def plot_network(n, snapshot):
-    bus_size = (
-        n.statistics.supply(groupby="bus", components=["Generator", "StorageUnit"])
-        .groupby("bus")
-        .sum()
-    )
-    line_flows = n.lines_t.p0.loc[snapshot]
-    bus_color = n.buses_t.marginal_price.loc[snapshot]
-    line_loading = n.lines_t.p0.abs().loc[snapshot] / n.lines.s_nom
+sclopf_opex = sclopf_network.statistics.opex().sum()
+print(f"{sclopf_opex = }")
 
-    n.plot(
-        bus_size=bus_size / 30000,
+
+# %%
+def get_bus_size(network: OptimizedNetwork[TimestampSnapshots]) -> pd.Series:
+    d = network.dynamic_results
+    generators_p = {
+        k: v.loc[now].sum() for k, v in d.of_all_generators.p.grouped_by_bus.items()
+    }
+    storage_units_p = {
+        k: v.loc[now].sum() for k, v in d.of_all_storage_units.p.grouped_by_bus.items()
+    }
+    return pd.Series(generators_p) + pd.Series(storage_units_p)
+
+
+def plot_network(network: OptimizedNetwork[TimestampSnapshots]) -> None:
+    line_flows = network.dynamic_results.of_all_lines.p0.all.loc[now]
+    bus_color = network.dynamic_results.of_all_buses.marginal_price.all.loc[now]
+    line_loading = network.dynamic_results.of_all_lines.p0.all.abs().loc[
+        now
+    ] / pd.Series(network.all_capacities.lines.all)
+    network.plot(
+        bus_size=(get_bus_size(network) / 30_000),
         bus_color=bus_color,
         bus_cmap="Reds",
         line_color=line_loading,
-        line_flow=line_flows / 50,
-    )
+        line_flow=(line_flows / 50),
+    )  # type: ignore
 
 
-# %%
-plot_network(n0, now)
+# %% tags=["remove_output"]
+plot_network(lopf_network)
 
-# %%
-plot_network(n, now)
+# %% tags=["remove_output"]
+plot_network(sclopf_network)
 
-# %% [markdown]
-# We can also look at where the nodal dispatch is ramped up (red) or down (blue) in the $N-1$ case compared to the $N-0$ case. Mostly this means ramp down upstream of the potential outages, and ramp up downstream of the potential outages.
+# %% tags=["remove_output"]
+lopf_bus_sizes = get_bus_size(lopf_network)
+sclopf_bus_sizes = get_bus_size(sclopf_network)
 
-# %%
-bus_size0 = (
-    (
-        n0.statistics.supply(groupby="bus", components=["Generator", "StorageUnit"])
-        .groupby("bus")
-        .sum()
-    )
-    .reindex(index=n.buses.index)
-    .fillna(0)
+bus_size = sclopf_bus_sizes - lopf_bus_sizes
+
+sclopf_network.plot(
+    bus_size=(bus_size.abs() / 30000),
+    bus_color=(bus_size.map(lambda x: "b" if x < 0 else "r")),
+)  # type: ignore
+
+# %% tags=["remove_output"]
+sclopf_contingency = sclopf_network.lpf_contingency(
+    TimestampSnapshots([now]), branch_outages
 )
 
-bus_size1 = (
-    (
-        n.statistics.supply(groupby="bus", components=["Generator", "StorageUnit"])
-        .groupby("bus")
-        .sum()
-    )
-    .reindex(index=n.buses.index)
-    .fillna(0)
+# %%
+line_ratings = {
+    ("Line", k): v for k, v in sclopf_network.all_capacities.lines.all.items()
+}
+
+transformer_ratings = {
+    ("Transformer", k): v
+    for k, v in sclopf_network.all_capacities.transformers.all.items()
+}
+branch_ratings = {**line_ratings, **transformer_ratings}
+
+# %%
+max_loading = (
+    sclopf_contingency.to_df().divide(pd.Series(branch_ratings), axis="index").max()
 )
-
-bus_size = bus_size1 - bus_size0
-
-n.plot(
-    bus_size=bus_size.abs() / 30000,
-    bus_color=bus_size.map(lambda x: "b" if x < 0 else "r"),
-);
-
-# %% [markdown]
-# We can also double-check that the $N-1$ constraints are satisfied and no lines are overloaded in the event of the outages considered:
-
-# %%
-n.optimize.fix_optimal_dispatch()
-p0_test = n.lpf_contingency(now, branch_outages=branch_outages)
-
-# %% [markdown]
-# Check the maximum loading as per unit of `s_nom` in each contingency:
-
-# %%
-max_loading = abs(p0_test.divide(n.passive_branches().s_nom, axis=0)).max()
-max_loading
-
-# %%
+print(max_loading)

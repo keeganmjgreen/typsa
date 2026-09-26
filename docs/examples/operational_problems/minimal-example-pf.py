@@ -12,92 +12,70 @@
 #     name: ''
 # ---
 
-# %% tags=["injected-warnings", "hide-cell"]
-# General notebook settings
-import logging
-import warnings
-
-import pypsa
-
-warnings.filterwarnings("error", category=DeprecationWarning)
-logging.getLogger("gurobipy").propagate = False
-pypsa.options.params.optimize.log_to_console = False
-
 # %% [markdown]
 # # Newton-Raphson Power Flow
 #
-# In this example, we are going to create a network with three nodes, three lines, one load, and one generator with given setpoints. We then solve the non-linear power flow equations using the Newton-Raphson method applied in `n.pf()`.
+# *Adapted from: [PyPSA Examples &ndash; Newton-Raphson Power Flow](https://docs.pypsa.org/latest/examples/minimal-example-pf/)*
 
 # %%
 import numpy as np
 
-import pypsa
+import typsa
+from typsa.components import (
+    Bus,
+    CustomLineParameters,
+    Load,
+    SimpleGenerator,
+    SimpleLine,
+)
 
-n = pypsa.Network()
+# %%
+network = typsa.Network()
 
+# %%
 N_BUSES = 3
 
-# %% [markdown]
-# Add three buses:
+for i in range(N_BUSES):
+    network.add_components(Bus(name=f"bus {i}", v_nom=20))
+
+network.buses.all
 
 # %%
 for i in range(N_BUSES):
-    n.add("Bus", f"My bus {i}", v_nom=20)
-
-n.buses
-
-# %% [markdown]
-# Add three lines in a ring
-
-# %%
-for i in range(N_BUSES):
-    n.add(
-        "Line",
-        f"My line {i}",
-        bus0=f"My bus {i}",
-        bus1=f"My bus {(i + 1) % N_BUSES}",
-        x=0.1,
-        r=0.01,
+    network.add_components(
+        SimpleLine(
+            name=f"line {i}",
+            bus0=f"bus {i}",
+            bus1=f"bus {(i + 1) % N_BUSES}",
+            parameters=CustomLineParameters(
+                x=0.1,
+                r=0.01,
+            ),
+        )
     )
 
-n.lines
-
-# %% [markdown]
-# Add a generator at bus 0
+network.lines.all
 
 # %%
-n.add("Generator", "My gen", bus="My bus 0", p_set=100, control="PQ")
+network.add_components(
+    SimpleGenerator(name="gen", bus="bus 0", p_set=100, control="PQ")
+)
 
-n.generators
-
-# %% [markdown]
-# Add a load at bus 1
-
-# %%
-n.add("Load", "My load", bus="My bus 1", p_set=100, q_set=100)
-
-n.loads
-
-# %% [markdown]
-# Do a Newton-Raphson power flow
+network.generators.all
 
 # %%
-n.pf()
+network.add_components(Load(name="load", bus="bus 1", p_set=100, q_set=100))
 
-# %% [markdown]
-# Alright, it converged! Now, what is the active power flow on the lines?
+network.loads.all
 
-# %%
-n.lines_t.p0
-
-# %% [markdown]
-# ...and what are the voltage angles on the buses?
+# %% tags=["remove_output"]
+results, _ = network.pf()
 
 # %%
-n.buses_t.v_ang * 180 / np.pi
-
-# %% [markdown]
-# ...and their mangitudes?
+print(results.of_all_lines.p0.all)
 
 # %%
-n.buses_t.v_mag_pu
+print(np.rad2deg(results.of_all_buses.v_ang.all))
+
+# %%
+print(results.of_all_buses.v_mag_pu)
