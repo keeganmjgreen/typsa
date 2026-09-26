@@ -57,11 +57,56 @@ from .components._base_component import (
 _STATIC = Static()
 
 
+def _snapshots_to_typsa[T2: SnapshotsType](
+    pypsa_network: pypsa.Network, snapshots_class: type[T2]
+) -> T2:
+    unique_weighting_rows = pypsa_network.snapshot_weightings.drop_duplicates()
+    if (
+        len(unique_weighting_rows) != 1
+        or len(unique_weightings := unique_weighting_rows.iloc[0].unique()) != 1
+    ):
+        raise ValueError("TyPSA expects all snapshot weightings to be the same")
+    else:
+        weighting = unique_weightings[0]
+
+    if issubclass(snapshots_class, Static):
+        snapshots = Static()
+    elif issubclass(snapshots_class, TimestampSnapshots):
+        if not isinstance(pypsa_network.snapshots, pd.DatetimeIndex):
+            raise TypeError
+        unique_timedeltas = cast(
+            pd.TimedeltaIndex,
+            pypsa_network.snapshots.diff(),  # type: ignore
+        )[1:].unique()
+        if len(unique_timedeltas) > 1:
+            raise ValueError("TyPSA expects snapshots to have a uniform frequency")
+        elif len(unique_timedeltas) == 1:
+            spacing = unique_timedeltas[0]
+            spacing_hours = spacing / pd.Timedelta(hours=1)
+            if weighting != spacing_hours:
+                raise ValueError(
+                    "TyPSA expects snapshot weightings (in hours) to match the "
+                    "snapshot frequency"
+                )
+        snapshots = TimestampSnapshots(pypsa_network.snapshots)
+    else:  # issubclass(snapshots_class, IntegerSnapshots)
+        assert isinstance(pypsa_network.snapshots, pd.RangeIndex)
+        spacing = weighting * dt.timedelta(hours=1)
+        snapshots = IntegerSnapshots(pypsa_network.snapshots, spacing)
+
+    return cast(T2, snapshots)
+
+
 def _snapshots_to_pypsa(snapshots: SnapshotsType | None) -> pd.Index | None:
     return snapshots.to_index() if snapshots is not None else None
 
 
 class _AccessorsMixin[T: SnapshotsType](PypsaNetworkDerivative[T]):
+    @property
+    def snapshots(self) -> T:
+        snapshots = _snapshots_to_typsa(self._pypsa_network, self._snapshots_class)
+        return snapshots
+
     @property
     def plot(self) -> pypsa.plot.PlotAccessor:
         """Access plotting functionality."""
@@ -437,58 +482,9 @@ class Network[T: SnapshotsType = Static](
         cls, pypsa_network: pypsa.Network, snapshots_class: type[T2]
     ) -> Network[T2]:
         """Create a `typsa.Network` from a `pypsa.Network`."""
-        network = Network(
-            snapshots=cls._snapshots_from_pypsa_network(pypsa_network, snapshots_class)
-        )
+        network = Network(snapshots=_snapshots_to_typsa(pypsa_network, snapshots_class))
         network._pypsa_network = pypsa_network
         return network
-
-    @staticmethod
-    def _snapshots_from_pypsa_network[T2: SnapshotsType](
-        pypsa_network: pypsa.Network, snapshots_class: type[T2]
-    ) -> T2:
-        unique_weighting_rows = pypsa_network.snapshot_weightings.drop_duplicates()
-        if (
-            len(unique_weighting_rows) != 1
-            or len(unique_weightings := unique_weighting_rows.iloc[0].unique()) != 1
-        ):
-            raise ValueError("TyPSA expects all snapshot weightings to be the same")
-        else:
-            weighting = unique_weightings[0]
-
-        if issubclass(snapshots_class, Static):
-            snapshots = Static()
-        elif issubclass(snapshots_class, TimestampSnapshots):
-            if not isinstance(pypsa_network.snapshots, pd.DatetimeIndex):
-                raise TypeError
-            unique_timedeltas = cast(
-                pd.TimedeltaIndex,
-                pypsa_network.snapshots.diff(),  # type: ignore
-            )[1:].unique()
-            if len(unique_timedeltas) > 1:
-                raise ValueError("TyPSA expects snapshots to have a uniform frequency")
-            elif len(unique_timedeltas) == 1:
-                spacing = unique_timedeltas[0]
-                spacing_hours = spacing / pd.Timedelta(hours=1)
-                if weighting != spacing_hours:
-                    raise ValueError(
-                        "TyPSA expects snapshot weightings (in hours) to match the "
-                        "snapshot frequency"
-                    )
-            snapshots = TimestampSnapshots(pypsa_network.snapshots)
-        else:  # issubclass(snapshots_class, IntegerSnapshots)
-            assert isinstance(pypsa_network.snapshots, pd.RangeIndex)
-            spacing = weighting * dt.timedelta(hours=1)
-            snapshots = IntegerSnapshots(pypsa_network.snapshots, spacing)
-
-        return cast(T2, snapshots)
-
-    @property
-    def snapshots(self) -> T:
-        snapshots = self._snapshots_from_pypsa_network(
-            self._pypsa_network, self._snapshots_class
-        )
-        return snapshots
 
     def add_components(self, *components: BaseComponent[T]) -> None:
         """Add one or more components to the network."""
