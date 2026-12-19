@@ -108,7 +108,7 @@ def _snapshots_to_pypsa(snapshots: SnapshotsType | None) -> pd.Index | None:
 
 
 def _extra_functionality_to_pyspa[T: SnapshotsType](
-    extra_functionality: Callable[[Network[T], T], None] | None,
+    extra_functionality: Callable[[Network[T], T, Model], None] | None,
     snapshots_class: type[T],
 ) -> Callable[[pypsa.Network, pd.Index], None] | None:
     if not extra_functionality:
@@ -117,7 +117,7 @@ def _extra_functionality_to_pyspa[T: SnapshotsType](
     def func(n: pypsa.Network, snapshots: pd.Index) -> None:
         typsa_network = Network.from_pypsa_network(n, snapshots_class)
         typsa_snapshots = _snapshots_to_typsa(n, snapshots_class, snapshots)
-        extra_functionality(typsa_network, typsa_snapshots)
+        extra_functionality(typsa_network, typsa_snapshots, n.model)
 
     return func
 
@@ -217,7 +217,7 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
         transmission_losses: bool | TransmissionLossModel = False,
         linearized_unit_commitment: bool = False,
         model_kwargs: dict[str, Any] | None = None,
-        extra_functionality: Callable[[Network[T], T], None] | None = None,
+        extra_functionality: Callable[[Network[T], T, Model], None] | None = None,
         assign_all_duals: bool = False,
         solver_name: str | None = None,
         solver_options: dict[str, Any] | None = None,
@@ -269,7 +269,7 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
         transmission_losses: bool | TransmissionLossModel = False,
         linearized_unit_commitment: bool = False,
         model_kwargs: dict[str, Any] | None = None,
-        extra_functionality: Callable[[Network[T], T], None] | None = None,
+        extra_functionality: Callable[[Network[T], T, Model], None] | None = None,
         assign_all_duals: bool = False,
         solver_name: str | None = None,
         solver_options: dict[str, Any] | None = None,
@@ -323,7 +323,7 @@ class _Optimizable[T: SnapshotsType](PypsaNetworkDerivative[T]):
         transmission_losses: bool | TransmissionLossModel = False,
         linearized_unit_commitment: bool = False,
         model_kwargs: dict[str, Any] | None = None,
-        extra_functionality: Callable[[Network[T], T], None] | None = None,
+        extra_functionality: Callable[[Network[T], T, Model], None] | None = None,
         assign_all_duals: bool = False,
         solver_name: str | None = None,
         solver_options: dict[str, Any] | None = None,

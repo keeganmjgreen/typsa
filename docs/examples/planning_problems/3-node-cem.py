@@ -21,10 +21,9 @@
 # import cartopy.crs as ccrs
 
 import geopandas as gpd
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import pypsa
+from linopy import Model
 
 import typsa
 from typsa.components import (
@@ -74,16 +73,16 @@ gdf = gdf.loc[list(REGIONS.keys())]
 # %%
 P_MAX_PU_URL = "https://tubcloud.tu-berlin.de/s/oPQbAebrciFBZP2/download/australia-example-p_max_pu.csv"
 p_max_pu = pd.read_csv(P_MAX_PU_URL, index_col=0, parse_dates=[0], header=[0, 1])
+p_max_pu = p_max_pu.loc[::RESOLUTION]
 print(p_max_pu.head(3))
 
 P_SET_URL = "https://tubcloud.tu-berlin.de/s/8C6d7z3HxE7yZi9/download/australia-example-p_set.csv"
 p_set = pd.read_csv(P_SET_URL, index_col=0, parse_dates=[0])
+p_set = p_set.loc[::RESOLUTION]
 print(p_set.head(3))
 
 # %%
-network = typsa.Network(
-    snapshots=TimestampSnapshots(pd.DatetimeIndex(p_max_pu.index[::RESOLUTION]))
-)
+network = typsa.Network(snapshots=TimestampSnapshots(pd.DatetimeIndex(p_max_pu.index)))
 
 for region_name, coordinates in REGIONS.items():
     network.add_components(Bus(name=region_name, coordinates=coordinates))
@@ -157,7 +156,9 @@ for region_name in REGIONS:
 optimized_network, _ = network.optimize()
 
 # %%
-print(optimized_network.statistics.energy_balance().div(1e6).round(2).sort_values())
+print(
+    optimized_network.statistics.energy_balance().div(1e6).round(2).sort_values()
+)  # TWh
 
 average_cost = (
     (
@@ -172,26 +173,26 @@ print(f"Average cost: {average_cost:.2f} AUD/MWh")
 
 # %%
 # Create an empty figure with a Cartopy projection
-crs = ccrs.PlateCarree()
-fig, ax = plt.subplots(figsize=(10, 6), subplot_kw={"projection": crs})
+# crs = ccrs.PlateCarree()
+# fig, ax = plt.subplots(figsize=(10, 6), subplot_kw={"projection": crs})
 
-# Use the energy balance statistics to prepare the bus sizes and plot the network
-bus_size = network.statistics.energy_balance(groupby=["bus", "carrier"]).droplevel(
-    "component"
-)
-network.plot(ax=ax, bus_size=bus_size / 4e7, margin=0.75, bus_split_circle=True)
+# # Use the energy balance statistics to prepare the bus sizes and plot the network
+# bus_size = network.statistics.energy_balance(groupby=["bus", "carrier"]).droplevel(
+#     "component"
+# )
+# network.plot(ax=ax, bus_size=bus_size / 4e7, margin=0.75, bus_split_circle=True)
 
-# Load the shapefiles and add them to the plot colored by average LMP
-prices = network.buses_t.marginal_price.mean()
-gdf = gpd.read_file(
-    "https://tubcloud.tu-berlin.de/s/4n9PegitETESBGR/download/australia-example-shapes.geojson"
-).set_index("index")
-gdf.to_crs(crs).plot(ax=ax, column=prices, cmap="RdYlGn_r", vmin=90, vmax=240)
+# # Load the shapefiles and add them to the plot colored by average LMP
+# prices = network.buses_t.marginal_price.mean()
+# gdf = gpd.read_file(
+#     "https://tubcloud.tu-berlin.de/s/4n9PegitETESBGR/download/australia-example-shapes.geojson"
+# ).set_index("index")
+# gdf.to_crs(crs).plot(ax=ax, column=prices, cmap="RdYlGn_r", vmin=90, vmax=240)
 
-# Add a legend for the LMP color scale
-norm = plt.Normalize(vmin=90, vmax=240)
-sm = plt.cm.ScalarMappable(cmap="RdYlGn_r", norm=norm)
-fig.colorbar(sm, ax=ax, label="LMP [AUD/MWh]", shrink=0.4)
+# # Add a legend for the LMP color scale
+# norm = plt.Normalize(vmin=90, vmax=240)
+# sm = plt.cm.ScalarMappable(cmap="RdYlGn_r", norm=norm)
+# fig.colorbar(sm, ax=ax, label="LMP [AUD/MWh]", shrink=0.4)
 
 # %%
 for region_name, center in REGIONS.items():
@@ -261,56 +262,54 @@ for region_name, center in REGIONS.items():
 
 
 # %%
-def battery_constraint(n: pypsa.Network, sns: pd.Index) -> None:
-    """Constraint to ensure that the nominal capacity of battery chargers and dischargers are in a fixed ratio."""
-    dischargers_i = n.links[n.links.index.str.contains(" discharger")].index
-    chargers_i = n.links[n.links.index.str.contains(" charger")].index
+def add_battery_constraint(
+    network: typsa.Network[TimestampSnapshots],
+    snapshots: TimestampSnapshots,
+    model: Model,
+) -> None:
+    charger_names = [f"{region_name} battery charger" for region_name in REGIONS]
+    discharger_names = [f"{region_name} battery discharger" for region_name in REGIONS]
+    model.add_constraints(
+        model["Link-p_nom"].loc[charger_names]
+        == model["Link-p_nom"].loc[discharger_names]
+        * pd.Series({n: network.links.all[n].efficiency for n in discharger_names}),
+        name="Link-charger_ratio",
+    )
 
-    eff = n.links.efficiency[dischargers_i].values
-    lhs = n.model["Link-p_nom"].loc[chargers_i]
-    rhs = n.model["Link-p_nom"].loc[dischargers_i] * eff
 
-    n.model.add_constraints(lhs == rhs, name="Link-charger_ratio")
-
-
-network.optimize(extra_functionality=battery_constraint, solver_name="gurobi")
-
-# %% [markdown]
-# A look at the new energy balance shows use of both battery and hydrogen storage, as well as a shift from wind to solar generation compared to the previous run.
-# In fact, overall, we see more generation from wind and solar than the load, in order to compansate for the losses in the storage systems.
-# There is a difference of around 5 TWh between power consumption and injection of the battery and a 15 TWh difference between electrolyser electricity consumption and turbine electricity production. Yet, overall, average costs are reduced drastically to 100.51 AUD/MWh.
+optimized_network, _ = network.optimize(extra_functionality=add_battery_constraint)
 
 # %%
-display(
-    network.statistics.energy_balance(bus_carrier="AC").div(1e6).round(2).sort_values()
+print(
+    optimized_network.statistics.energy_balance(bus_carrier="AC")
+    .div(1e6)
+    .round(2)
+    .sort_values()
 )  # TWh
 
 average_cost = (
-    (network.statistics.capex().sum() + network.statistics.opex().sum())
-    / network.loads_t.p_set.sum().sum()
+    (
+        optimized_network.statistics.capex().sum()
+        + optimized_network.statistics.opex().sum()
+    )
+    / p_set.sum().sum()
     / RESOLUTION
 )
 
 print(f"Average cost: {average_cost:.2f} AUD/MWh")
 
-# %% [markdown]
-# Again, we can show these results spatially disagreggated on a map. The upper and lower half circles are still equal because no imbalances are possible due to the lack of transmission links. However, we can now see green elements for battery and purple elements for hydrogen storage, in addition to wind and solar generation.
-
 # %%
 bus_size = (
-    network.statistics.energy_balance(groupby=["bus", "carrier"])
+    optimized_network.statistics.energy_balance(groupby=["bus", "carrier"])
     .droplevel("component")
     .loc[REGIONS]
 )
 
-network.plot(bus_size=bus_size / 4e7, margin=0.75, bus_split_circle=True)
-# %% [markdown]
-# Of course, there are other plots we can create from the optimised model, for instance, a price duration curve for Victoria.
-# For this we sort the time series of bus marginal prices in descending order and reindex to a relative axis from 0% to 100%:
+optimized_network.plot(bus_size=bus_size / 4e7, margin=0.75, bus_split_circle=True)
 
 # %%
 pdc = (
-    network.buses_t.marginal_price["VIC"]
+    optimized_network.dynamic_results.of_all_buses.marginal_price.all["VIC"]
     .sort_values(ascending=False)
     .reset_index(drop=True)
 )
@@ -318,9 +317,6 @@ pdc.index = np.arange(0, 100, 100 / len(pdc.index))
 pdc.plot(
     ylim=[0, 1000], xlim=[0, 100], xlabel="Share of time [%]", ylabel="Price [AUD/MWh]"
 )
-
-# %% [markdown]
-# As a final modelling step, we will now add transmission links between the regions. By modelling the interconnectors as bidirectional links, we will assume that they are controllable point-to-point HVDC connections (rather than lines subject to Kirchhoff's Voltage Law). They are also assumed to be lossless, otherwise a similar workaround with two unidirectional links as for battery inverters has to be implemented. The cost of the transmission links is length-dependent and set to 1000 AUD/MW/km.
 
 # %%
 connections = [
@@ -342,7 +338,7 @@ for bus0, bus1, length in connections:
     )
 
 # %%
-network.optimize(extra_functionality=battery_constraint, solver_name="gurobi")
+network.optimize(extra_functionality=add_battery_constraint, solver_name="gurobi")
 
 # %% [markdown]
 # With transmission enabled, we can see that the average costs are reduced further to 93.00 AUD/MWh.
@@ -356,7 +352,7 @@ display(
 
 average_cost = (
     (network.statistics.capex().sum() + network.statistics.opex().sum())
-    / network.loads_t.p_set.sum().sum()
+    / p_set.sum().sum()
     / RESOLUTION
 )
 

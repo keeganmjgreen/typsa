@@ -64,7 +64,10 @@
         "typsa",
         "venv",
         "visualisations",
+        "xlabel",
+        "xlim",
         "ylabel",
+        "ylim",
         "zensical"
     ],
     "editor.codeActionsOnSave": {
